@@ -924,7 +924,7 @@
   <!-- =========================================================
        VIEW 5: PLAYER GAMEPLAY SCREEN (ROLE REVEAL -> DRAW -> VOTE -> RESULT)
        ========================================================= -->
-  <section id="view-game" class="hidden min-h-screen px-4 py-4 sm:py-6 max-w-[1180px] mx-auto flex flex-col">
+  <section id="view-game" class="hidden min-h-screen px-4 py-4 sm:py-6 max-w-[1440px] mx-auto flex flex-col">
     <!-- Top Status Bar -->
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-[#24304a] pb-3 mb-4">
       <div class="flex items-center gap-3">
@@ -988,27 +988,27 @@
       </div>
 
       <!-- Main Drawing Workspace: Canvas Left + Tools & Next Turn Button Right -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Left/Center: Pixel Canvas -->
-        <div class="md:col-span-7 flex flex-col items-center">
-          <div class="w-full max-w-[460px]">
+        <div class="lg:col-span-8 flex flex-col items-center">
+          <div class="w-full max-w-[680px]">
             <div id="player-canvas-wrapper" class="pixel-canvas-wrapper aspect-square w-full">
               <canvas id="player-pixel-canvas"></canvas>
               <div id="player-reaction-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
             </div>
 
             <!-- Quick Reactions Bar -->
-            <div class="grid grid-cols-4 gap-1.5 mt-3">
-              <button type="button" onclick="App.sendReaction('의심스러운데? 👀')" class="arcade-btn-outline py-2 px-1 text-[11px] font-bold">
+            <div class="grid grid-cols-4 gap-2 mt-3.5">
+              <button type="button" onclick="App.sendReaction('의심스러운데? 👀')" class="arcade-btn-outline py-2.5 px-2 text-xs font-bold">
                 의심스러운데? 👀
               </button>
-              <button type="button" onclick="App.sendReaction('오 느낌 온다 👍')" class="arcade-btn-outline py-2 px-1 text-[11px] font-bold">
+              <button type="button" onclick="App.sendReaction('오 느낌 온다 👍')" class="arcade-btn-outline py-2.5 px-2 text-xs font-bold">
                 오 느낌 온다 👍
               </button>
-              <button type="button" onclick="App.sendReaction('이게 뭐지? 🤔')" class="arcade-btn-outline py-2 px-1 text-[11px] font-bold">
+              <button type="button" onclick="App.sendReaction('이게 뭐지? 🤔')" class="arcade-btn-outline py-2.5 px-2 text-xs font-bold">
                 이게 뭐지? 🤔
               </button>
-              <button type="button" onclick="App.sendReaction('라이어 검거! 🚨')" class="arcade-btn-outline py-2 px-1 text-[11px] font-bold">
+              <button type="button" onclick="App.sendReaction('라이어 검거! 🚨')" class="arcade-btn-outline py-2.5 px-2 text-xs font-bold">
                 라이어 검거! 🚨
               </button>
             </div>
@@ -1016,54 +1016,54 @@
         </div>
 
         <!-- Right Panel: Color Selection, Eraser, Clear All, and Next Turn Button -->
-        <div class="md:col-span-5 panel-yellow p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-[#25314d] pb-2">
-            <span class="text-sm font-bold text-[#ffe042]">그리기 도구</span>
-            <span id="draw-grid-size-label" class="text-xs text-[#8ea4c8]">12×12 격자</span>
+        <div class="lg:col-span-4 panel-yellow p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-[#25314d] pb-2.5">
+            <span class="text-base font-bold text-[#ffe042]">그리기 도구</span>
+            <span id="draw-grid-size-label" class="text-xs sm:text-sm font-bold text-[#8ea4c8]">12×12 격자</span>
           </div>
 
           <!-- Active Turn Lock Notice (when watching another player draw) -->
-          <div id="draw-spectator-notice" class="hidden border border-[#46c2ff] bg-[#0f2036] p-3 text-xs text-[#46c2ff] leading-relaxed">
+          <div id="draw-spectator-notice" class="hidden border border-[#46c2ff] bg-[#0f2036] p-3.5 text-xs sm:text-sm text-[#46c2ff] leading-relaxed">
             지금은 다른 친구가 그리는 차례예요! 화면을 유심히 지켜보며 라이어를 찾아보세요.
           </div>
 
           <!-- Color Palette -->
-          <div id="draw-tools-container" class="space-y-4">
+          <div id="draw-tools-container" class="space-y-5">
             <div>
-              <div class="text-xs font-bold text-[#9cb0d4] mb-2">색깔 선택</div>
-              <div id="color-palette-grid" class="grid grid-cols-8 gap-1.5"></div>
+              <div class="text-xs sm:text-sm font-bold text-[#9cb0d4] mb-2.5">색깔 선택</div>
+              <div id="color-palette-grid" class="grid grid-cols-4 sm:grid-cols-4 gap-2.5"></div>
             </div>
 
             <!-- Eraser & Clear All -->
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 id="btn-tool-eraser"
                 onclick="App.selectEraser()"
-                class="arcade-btn-outline py-2.5 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5"
+                class="arcade-btn-outline py-3 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5"
               >
                 <span>🧽 지우기</span>
               </button>
               <button
                 type="button"
                 onclick="App.clearMyCanvas()"
-                class="arcade-btn-outline py-2.5 px-3 text-xs sm:text-sm font-bold text-[#ff7ab8] border-[#59233d] hover:border-[#ff479c] flex items-center justify-center gap-1.5"
+                class="arcade-btn-outline py-3 px-3 text-xs sm:text-sm font-bold text-[#ff7ab8] border-[#59233d] hover:border-[#ff479c] flex items-center justify-center gap-1.5"
               >
                 <span>🗑️ 전체 지우기</span>
               </button>
             </div>
 
             <!-- Next Turn Button (Right side, triggers confirmation modal!) -->
-            <div class="pt-2 border-t border-[#25314d]">
+            <div class="pt-3 border-t border-[#25314d]">
               <button
                 type="button"
                 id="btn-next-turn"
                 onclick="App.askConfirmNextTurn()"
-                class="arcade-btn arcade-btn-green justify-center text-center py-3.5 text-base"
+                class="arcade-btn arcade-btn-green justify-center text-center py-4 text-lg"
               >
                 <span>다음으로 넘기기 ▶</span>
               </button>
-              <p class="text-[11px] text-[#8ea4c8] text-center mt-2">
+              <p class="text-xs text-[#8ea4c8] text-center mt-2.5">
                 그림을 다 그렸으면 버튼을 눌러 다음 순서로 넘겨요!
               </p>
             </div>
