@@ -2738,6 +2738,36 @@
         CloudSync.broadcastRoom(r);
 
         // Bots cast votes after short delay
+        if (this.isHost) {
+          this.botActionTimer = setTimeout(() => {
+            if (this.roomData.status !== 'VOTE') return;
+            const candidates = this.roomData.players;
+            candidates.forEach(p => {
+              if (p.isBot && !this.roomData.votes[p.id]) {
+                const others = candidates.filter(c => c.id !== p.id);
+                const pick = others[Math.floor(Math.random() * others.length)] || candidates[0];
+                if (pick) this.handleRemoteVote(p.id, pick.id);
+              }
+            });
+          }, 1800);
+        }
+
+        if (r.timeLeft > 0) {
+          this.phaseTimer = setInterval(() => {
+            r.timeLeft--;
+            if (this.isSolo) {
+              const vt = document.getElementById('vote-timer-text');
+              if (vt) vt.textContent = r.timeLeft + '초';
+            }
+            CloudSync.broadcastRoom(r);
+            if (r.timeLeft <= 0) {
+              clearInterval(this.phaseTimer);
+              this.finishVotingAndShowResult();
+            }
+          }, 1000);
+        }
+      },
+
       selectVoteCandidate(targetId) {
         const r = this.roomData;
         if (r.status !== 'VOTE') return;
@@ -3098,31 +3128,6 @@
           `;
         }).join('');
 
-        // Render voting candidates
-        const myVote = r.votes[this.myId];
-        const candGrid = document.getElementById('vote-candidates-grid');
-        candGrid.innerHTML = r.players.map(p => {
-          const votedForThis = myVote === p.id;
-          return `
-            <button
-              type="button"
-              ${myVote ? 'disabled' : ''}
-              onclick="App.castVote('${p.id}')"
-              class="p-3 border-2 text-left font-bold text-xs sm:text-sm flex items-center justify-between cursor-pointer transition ${
-                votedForThis
-                  ? 'border-[#34f57a] bg-[#102b1e] text-[#34f57a]'
-                  : 'border-[#34476e] bg-[#0e1524] text-white hover:border-[#ff479c]'
-              }"
-            >
-              <span class="flex items-center gap-2">
-                <span class="inline-block w-3 h-3" style="background:${p.color}"></span>
-                ${this.escapeHtml(p.name)}
-              </span>
-              <span>${votedForThis ? '투표완료 ✔' : '지목 ▶'}</span>
-            </button>
-          `;
-        }).join('');
-
         const statusMsg = document.getElementById('vote-status-msg');
         statusMsg.textContent = myVote
           ? `투표 완료! 다른 친구들의 투표를 기다리는 중... (${Object.keys(r.votes).length}/${r.players.length}명)`
@@ -3203,363 +3208,4 @@
             listEl.innerHTML = '<span class="text-[#8ea4c8]">아직 입장한 참여자가 없습니다...</span>';
           } else {
             listEl.innerHTML = r.players.map(p => `
-              <div class="inline-flex items-center gap-2.5 px-4 py-2 border-2 border-[#3b5280] bg-[#10192e] text-sm sm:text-base font-bold text-white shadow">
-                <span class="inline-block w-3.5 h-3.5" style="background:${p.color}"></span>
-                <span>${this.escapeHtml(p.name)}</span>
-              </div>
-            `).join('');
-          }
-          return;
-        }
-
-        // Game is active!
-        roundPill.classList.remove('hidden');
-        roundPill.textContent = `ROUND ${r.round} / ${r.settings.rounds}`;
-
-        if (r.settings.hintMode === 'always' || (r.settings.hintMode === 'vote' && (r.status === 'VOTE' || r.status === 'RESULT'))) {
-          hintPill.classList.remove('hidden');
-          hintPill.textContent = `분야: ${r.category}`;
-        } else {
-          hintPill.classList.add('hidden');
-        }
-
-        if (r.status === 'REVEAL' || r.status === 'DRAW') {
-          lobbyStage.classList.add('hidden');
-          gameStage.classList.remove('hidden');
-          bannerStage.classList.add('hidden');
-
-          const gridSize = Number(r.settings.gridSize) || 12;
-          const artistId = r.turnOrder[r.currentTurnIdx];
-          const artist = r.players.find(p => p.id === artistId);
-
-          document.getElementById('wb-active-artist').textContent =
-            r.status === 'REVEAL' ? '제시어 확인 중...' : `${artist ? artist.name : '참여자'}님의 차례`;
-          document.getElementById('wb-active-status').textContent =
-            r.status === 'REVEAL' ? '잠시 후 시작!' : `순서 ${r.currentTurnIdx + 1} / ${r.turnOrder.length}`;
-
-          // Check if a turn was just completed -> trigger Big-to-Small Shrink Animation!
-          const newlyCompleted = r.completedTurns.length > this.lastRenderedTurnCount;
-          const latestTurn = newlyCompleted ? r.completedTurns[r.completedTurns.length - 1] : null;
-          this.lastRenderedTurnCount = r.completedTurns.length;
-
-          this.renderWhiteboardHistoryGallery(latestTurn);
-
-          // Render current active big canvas
-          const bigCanvas = document.getElementById('wb-big-canvas');
-          PixelCanvasRenderer.render(bigCanvas, gridSize, r.activePixels, true);
-        } else {
-          // VOTE or RESULT on Electronic Whiteboard
-          lobbyStage.classList.add('hidden');
-          gameStage.classList.add('hidden');
-          bannerStage.classList.remove('hidden');
-
-          // Ensure history count is synced
-          this.lastRenderedTurnCount = r.completedTurns.length;
-
-          const tag = document.getElementById('wb-banner-tag');
-          const title = document.getElementById('wb-banner-title');
-          const desc = document.getElementById('wb-banner-desc');
-
-          if (r.status === 'VOTE') {
-            tag.textContent = 'EMERGENCY MEETING · 투표 진행 중';
-            title.textContent = '과연 라이어는 누구일까요?';
-            desc.textContent = `각자 기기에서 투표해 주세요! (${Object.keys(r.votes || {}).length}/${r.players.length}명 완료)`;
-          } else {
-            const sum = r.resultSummary || {};
-            const liarNames = r.players.filter(p => r.liarIds.includes(p.id)).map(p => p.name).join(', ');
-            const resultKey = `${r.round}_${sum.ejectedName || ''}_${sum.mainVerdictText || ''}`;
-            const alreadyAnimated = this.lastAnimatedResultKey === resultKey;
-
-            tag.textContent = 'ROUND RESULT · 결과 공개';
-
-            if (!alreadyAnimated && sum.ejectedName) {
-              this.lastAnimatedResultKey = resultKey;
-              title.textContent = `${sum.ejectedName}님이 우주 공간으로 날아가는 중...`;
-              desc.innerHTML = `<span class="text-xs text-[#9cb0d4]">학생화면에는 전자칠판을 바라봐주세요</span>`;
-              this.playWhiteboardEjectionSequence(sum, liarNames, r.secretWord, title, desc);
-            } else {
-              this.applyWhiteboardFinalVerdictUI(sum, liarNames, r.secretWord, title, desc);
-            }
-          }
-
-          const bannerGrid = document.getElementById('wb-banner-drawings');
-          bannerGrid.innerHTML = r.completedTurns.map((t, i) => {
-            const url = PixelCanvasRenderer.toDataURL(t.gridSize, t.pixels);
-            return `
-              <div class="wb-history-card text-center">
-                <div class="text-xs font-bold text-[#ffe042] mb-1.5 truncate">
-                  #${i + 1} ${this.escapeHtml(t.artistName)}
-                </div>
-                <img src="${url}" alt="${this.escapeHtml(t.artistName)}" class="w-full aspect-square border border-[#4d628f]" />
-              </div>
-            `;
-          }).join('');
-        }
-      },
-
-      playWhiteboardEjectionSequence(sum, liarNames, secretWord, titleEl, descEl) {
-        if (this.ejectAnimTimer) {
-          clearTimeout(this.ejectAnimTimer);
-          this.ejectAnimTimer = null;
-        }
-        const existing = document.getElementById('wb-eject-flyer');
-        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-
-        const flyer = document.createElement('div');
-        flyer.id = 'wb-eject-flyer';
-        flyer.className = 'eject-crewmate-flyer';
-        flyer.innerHTML = `
-          <div class="px-2.5 py-1 bg-[#0a0f1d]/90 border border-[#ffe042] text-xs font-bold text-[#ffe042] whitespace-nowrap">
-            ${this.escapeHtml(sum.ejectedName)}
-          </div>
-          <canvas id="wb-eject-sprite" width="64" height="80"></canvas>
-        `;
-        document.body.appendChild(flyer);
-
-        const spriteCanvas = flyer.querySelector('#wb-eject-sprite');
-        if (spriteCanvas) {
-          const sctx = spriteCanvas.getContext('2d');
-          SpaceAnimator.drawPixelCrewmate(sctx, 32, 40, 0, sum.ejectedColor || '#ff3b5c', 6.2);
-        }
-
-        this.ejectAnimTimer = setTimeout(() => {
-          if (flyer.parentNode) flyer.parentNode.removeChild(flyer);
-          this.applyWhiteboardFinalVerdictUI(sum, liarNames, secretWord, titleEl, descEl);
-        }, 2500);
-      },
-
-      applyWhiteboardFinalVerdictUI(sum, liarNames, secretWord, titleEl, descEl) {
-        const verdictLine = sum.mainVerdictText || sum.headline || '라운드 결과!';
-        const remainingLine = sum.remainingSubText || '';
-        titleEl.innerHTML = `
-          <div>${this.escapeHtml(verdictLine)}</div>
-          ${remainingLine ? `<div class="text-sm sm:text-base font-normal text-[#ffe042] mt-1.5">${this.escapeHtml(remainingLine)}</div>` : ''}
-        `;
-        descEl.innerHTML = `
-          <div class="text-sm text-[#dce7ff]">정답 제시어: <span class="text-[#34f57a] font-bold">[ ${this.escapeHtml(secretWord)} ]</span>  |  라이어: <span class="text-[#ff479c] font-bold">[ ${this.escapeHtml(liarNames)} ]</span></div>
-          <div class="text-xs text-[#9cb0d4] mt-1">학생화면에는 전자칠판을 바라봐주세요</div>
-        `;
-      },
-
-      renderWhiteboardHistoryGallery(animateLatestTurn) {
-        const r = this.roomData;
-        const grid = document.getElementById('wb-history-grid');
-        const countEl = document.getElementById('wb-history-count');
-        countEl.textContent = `${r.completedTurns.length}개 완료`;
-
-        if (r.completedTurns.length === 0) {
-          grid.innerHTML = `
-            <div class="col-span-full text-center text-xs text-[#788eb5] py-12">
-              참여자가 '다음으로 넘기기'를 누르면<br />큰 캔버스가 작아지며 이곳에 모두 남겨집니다!
-            </div>
-          `;
-          return;
-        }
-
-        // Capture source rect of the big canvas BEFORE updating DOM for smooth shrink animation
-        const bigBox = document.getElementById('wb-big-canvas-box');
-        const srcRect = bigBox ? bigBox.getBoundingClientRect() : null;
-
-        grid.innerHTML = r.completedTurns.map((t, idx) => {
-          const url = PixelCanvasRenderer.toDataURL(t.gridSize, t.pixels);
-          const isNewest = animateLatestTurn && idx === r.completedTurns.length - 1;
-          return `
-            <div id="wb-hist-card-${idx}" class="wb-history-card text-center ${isNewest ? 'opacity-0' : ''}">
-              <div class="flex items-center justify-between gap-1 text-[11px] font-bold mb-1.5 px-0.5">
-                <span class="text-[#34f57a] flex-shrink-0">#${idx + 1}</span>
-                <span class="text-[#ffe042] truncate" title="${this.escapeHtml(t.artistName)}">${this.escapeHtml(t.artistName)}</span>
-              </div>
-              <img src="${url}" alt="${this.escapeHtml(t.artistName)} 그림" class="w-full aspect-square border border-[#4d628f]" />
-            </div>
-          `;
-        }).join('');
-
-        // Execute Shrink-and-Slide Flying Animation from Big Active Canvas to Target Small Card!
-        if (animateLatestTurn && srcRect && srcRect.width > 0) {
-          const targetCard = document.getElementById(`wb-hist-card-${r.completedTurns.length - 1}`);
-          if (targetCard) {
-            const dstRect = targetCard.getBoundingClientRect();
-            const flyImg = document.createElement('img');
-            flyImg.src = PixelCanvasRenderer.toDataURL(animateLatestTurn.gridSize, animateLatestTurn.pixels);
-            flyImg.className = 'flying-canvas-clone';
-            flyImg.style.left = srcRect.left + 'px';
-            flyImg.style.top = srcRect.top + 'px';
-            flyImg.style.width = srcRect.width + 'px';
-            flyImg.style.height = srcRect.height + 'px';
-            document.body.appendChild(flyImg);
-
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                flyImg.style.left = dstRect.left + 'px';
-                flyImg.style.top = dstRect.top + 'px';
-                flyImg.style.width = dstRect.width + 'px';
-                flyImg.style.height = dstRect.height + 'px';
-              });
-            });
-
-            setTimeout(() => {
-              targetCard.classList.remove('opacity-0');
-              targetCard.classList.add('wb-card-pop');
-              if (flyImg.parentNode) flyImg.parentNode.removeChild(flyImg);
-            }, 720);
-          }
-        }
-      },
-
-      /* ---------------------------------------------------------
-         PIXEL PALETTE & CANVAS DRAWING INTERACTIONS
-         --------------------------------------------------------- */
-      renderColorPalette() {
-        const grid = document.getElementById('color-palette-grid');
-        if (!grid) return;
-        grid.innerHTML = '';
-        ARCADE_PALETTE.forEach(hex => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'color-swatch' + (!this.isEraser && this.selectedColor === hex ? ' active' : '');
-          btn.style.backgroundColor = hex;
-          btn.title = hex;
-          btn.onclick = () => {
-            AudioEngine.playSfx('click');
-            this.selectedColor = hex;
-            this.isEraser = false;
-            this.updateToolButtonsUI();
-          };
-          grid.appendChild(btn);
-        });
-      },
-
-      selectEraser() {
-        AudioEngine.playSfx('click');
-        this.isEraser = true;
-        this.updateToolButtonsUI();
-      },
-
-      updateToolButtonsUI() {
-        document.querySelectorAll('#color-palette-grid .color-swatch').forEach((btn, i) => {
-          btn.classList.toggle('active', !this.isEraser && ARCADE_PALETTE[i] === this.selectedColor);
-        });
-        const eraserBtn = document.getElementById('btn-tool-eraser');
-        if (eraserBtn) {
-          eraserBtn.classList.toggle('border-[#34f57a]', this.isEraser);
-          eraserBtn.classList.toggle('text-[#34f57a]', this.isEraser);
-        }
-      },
-
-      clearMyCanvas() {
-        const r = this.roomData;
-        if (r.status !== 'DRAW' || r.turnOrder[r.currentTurnIdx] !== this.myId) return;
-        AudioEngine.playSfx('click');
-        const gridSize = Number(r.settings.gridSize) || 12;
-        this.localPixels = Array(gridSize * gridSize).fill(null);
-        const canvas = document.getElementById('player-pixel-canvas');
-        PixelCanvasRenderer.render(canvas, gridSize, this.localPixels, true);
-        CloudSync.broadcastStroke(r.code, this.localPixels, r.currentTurnIdx);
-      },
-
-      bindCanvasPointerEvents() {
-        const canvas = document.getElementById('player-pixel-canvas');
-        if (!canvas) return;
-
-        const paintAtEvent = (e) => {
-          const r = this.roomData;
-          if (r.status !== 'DRAW') return;
-          if (r.turnOrder[r.currentTurnIdx] !== this.myId) return;
-
-          const rect = canvas.getBoundingClientRect();
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-          const relX = (clientX - rect.left) / rect.width;
-          const relY = (clientY - rect.top) / rect.height;
-
-          const gridSize = Number(r.settings.gridSize) || 12;
-          const col = Math.floor(relX * gridSize);
-          const row = Math.floor(relY * gridSize);
-          if (col < 0 || col >= gridSize || row < 0 || row >= gridSize) return;
-
-          const idx = row * gridSize + col;
-          const nextVal = this.isEraser ? null : this.selectedColor;
-          if (this.localPixels[idx] !== nextVal) {
-            this.localPixels[idx] = nextVal;
-            PixelCanvasRenderer.render(canvas, gridSize, this.localPixels, true);
-            CloudSync.broadcastStroke(r.code, this.localPixels, r.currentTurnIdx);
-          }
-        };
-
-        canvas.addEventListener('pointerdown', (e) => {
-          this.isPainting = true;
-          paintAtEvent(e);
-        });
-        window.addEventListener('pointermove', (e) => {
-          if (this.isPainting) paintAtEvent(e);
-        });
-        window.addEventListener('pointerup', () => {
-          this.isPainting = false;
-        });
-      },
-
-      redrawAllCanvases() {
-        const gridSize = Number(this.roomData.settings.gridSize) || 12;
-        if (this.view === 'game' && this.roomData.status === 'DRAW') {
-          const pCanvas = document.getElementById('player-pixel-canvas');
-          PixelCanvasRenderer.render(pCanvas, gridSize, this.localPixels, true);
-        }
-        if (this.isWhiteboard && (this.roomData.status === 'DRAW' || this.roomData.status === 'REVEAL')) {
-          const wbCanvas = document.getElementById('wb-big-canvas');
-          PixelCanvasRenderer.render(wbCanvas, gridSize, this.roomData.activePixels, true);
-        }
-      },
-
-      sendReaction(text) {
-        AudioEngine.playSfx('click');
-        this.showFloatingReaction(text);
-        CloudSync.sendMessage({
-          type: 'REACTION',
-          roomCode: this.roomCode,
-          text
-        });
-      },
-
-      showFloatingReaction(text) {
-        const layer = document.getElementById('player-reaction-layer');
-        if (!layer) return;
-        const el = document.createElement('div');
-        el.className = 'floating-reaction';
-        el.style.left = (12 + Math.random() * 55) + '%';
-        el.textContent = text;
-        layer.appendChild(el);
-        setTimeout(() => {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }, 2150);
-      },
-
-      clearTimers() {
-        if (this.phaseTimer) {
-          clearInterval(this.phaseTimer);
-          this.phaseTimer = null;
-        }
-        if (this.botActionTimer) {
-          clearInterval(this.botActionTimer);
-          this.botActionTimer = null;
-        }
-        if (this.ejectAnimTimer) {
-          clearTimeout(this.ejectAnimTimer);
-          this.ejectAnimTimer = null;
-        }
-      },
-
-      escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-    };
-
-    window.addEventListener('DOMContentLoaded', () => {
-      App.init();
-    });
-  </script>
-</body>
-</html>
+              <div class="inline-flex items-center gap-2.5 px-4 py-2 border-2 border-[#3b5280] bg-[#10192e] text-sm sm:text-base font-bold text-whi
