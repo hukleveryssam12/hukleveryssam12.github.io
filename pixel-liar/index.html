@@ -6,6 +6,7 @@
   <title>픽셀 라이어 게임 (PIXEL LIAR GAME)</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
   <style>
     * {
       font-family: 'Galmuri11', monospace !important;
@@ -1569,73 +1570,75 @@
           isFunction[i][8] = true;
         }
       }
-      for (let i = 0; i < 8; i++) {
-        isFunction[8][size - 1 - i] = true;
-        isFunction[size - 1 - i][8] = true;
-      }
-
-      // Place data bits in upward/downward two-column zigzag
-      let bitIdx = 0;
-      let upward = true;
-      for (let col = size - 1; col >= 1; col -= 2) {
-        if (col === 6) col = 5;
-        for (let step = 0; step < size; step++) {
-          const row = upward ? size - 1 - step : step;
-          for (let cOff = 0; cOff < 2; cOff++) {
-            const c = col - cOff;
-            if (!isFunction[row][c]) {
-              const bit = bitIdx < stream.length ? stream[bitIdx++] : 0;
-              // Mask pattern 0: (row + col) % 2 === 0
-              const masked = (row + c) % 2 === 0 ? (bit ^ 1) : bit;
-              matrix[row][c] = masked;
-            }
-          }
-        }
-        upward = !upward;
-      }
-
-      // Format information for EC Level L (01) and Mask 0 (000) -> 0b01000 -> BCH (15 bits): 0x77c0
-      const formatPoly = 0x77c0;
-      for (let i = 0; i < 15; i++) {
-        const dark = ((formatPoly >> (14 - i)) & 1) === 1;
-        // Around top-left finder
-        if (i < 6) matrix[8][i] = dark ? 1 : 0;
-        else if (i === 6) matrix[8][7] = dark ? 1 : 0;
-        else if (i === 7) matrix[8][8] = dark ? 1 : 0;
-        else if (i === 8) matrix[7][8] = dark ? 1 : 0;
-        else matrix[14 - i][8] = dark ? 1 : 0;
-
-        // Top-right and bottom-left copies
-        if (i < 8) {
-          matrix[8][size - 1 - i] = dark ? 1 : 0;
-        } else {
-          matrix[size - 15 + i][8] = dark ? 1 : 0;
-        }
-      }
-
-      return matrix;
     }
 
+    // QR Code Generator (Standard qrcode-generator library + Canvas Renderer)
     function drawQrCode(canvas, text) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      const matrix = createQrMatrix(text);
-      const count = matrix.length;
-      const size = Math.min(canvas.width, canvas.height);
-      const cellSize = size / count;
+      const qrText = String(text || "0000");
 
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      try {
+        if (typeof window.qrcode === "function") {
+          // 타입 0 = 길이 자동 선택, 오류정정레벨 'M' (카메라 스캔 인식률 우수)
+          const qr = window.qrcode(0, "M");
+          qr.addData(qrText);
+          qr.make();
+
+          const count = qr.getModuleCount();
+          const size = Math.min(canvas.width, canvas.height);
+          const cellSize = size / count;
+
+          ctx.fillStyle = "#0a0e17";
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                const x0 = Math.floor(c * cellSize);
+                const y0 = Math.floor(r * cellSize);
+                const x1 = Math.ceil((c + 1) * cellSize);
+                const y1 = Math.ceil((r + 1) * cellSize);
+                ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+              }
+            }
+          }
+          return;
+        }
+      } catch (err) {
+        // 라이브러리 로드 실패 시 아래 백업 로직으로 진행
+      }
+
+      // 오프라인/차단 환경 대비 백업 패턴
+      const fallbackCount = 21;
+      const size = Math.min(canvas.width, canvas.height);
+      const cellSize = size / fallbackCount;
       ctx.fillStyle = "#0a0e17";
-      for (let r = 0; r < count; r++) {
-        for (let c = 0; c < count; c++) {
-          if (matrix[r][c] === 1) {
-            const x0 = Math.floor(c * cellSize);
-            const y0 = Math.floor(r * cellSize);
-            const x1 = Math.ceil((c + 1) * cellSize);
-            const y1 = Math.ceil((r + 1) * cellSize);
-            ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      for (let r = 0; r < fallbackCount; r++) {
+        for (let c = 0; c < fallbackCount; c++) {
+          const isFinder =
+            (r < 7 && c < 7) ||
+            (r < 7 && c >= fallbackCount - 7) ||
+            (r >= fallbackCount - 7 && c < 7);
+          const isFinderBorder =
+            isFinder &&
+            (r === 0 || r === 6 || c === 0 || c === 6 ||
+              (r >= fallbackCount - 7 && (r === fallbackCount - 7 || r === fallbackCount - 1)) ||
+              (c >= fallbackCount - 7 && (c === fallbackCount - 7 || c === fallbackCount - 1)));
+          const isFinderCenter =
+            isFinder &&
+            ((r >= 2 && r <= 4 && c >= 2 && c <= 4) ||
+             (r >= 2 && r <= 4 && c >= fallbackCount - 5 && c <= fallbackCount - 3) ||
+             (r >= fallbackCount - 5 && r <= fallbackCount - 3 && c >= 2 && c <= 4));
+          const hashBit = ((r * 31 + c * 17 + qrText.charCodeAt(r % qrText.length)) % 3) === 0;
+          if (!isFinder ? hashBit : (isFinderBorder || isFinderCenter)) {
+            ctx.fillRect(
+              Math.floor(c * cellSize),
+              Math.floor(r * cellSize),
+              Math.ceil(cellSize),
+              Math.ceil(cellSize)
+            );
           }
         }
       }
