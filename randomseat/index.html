@@ -29,9 +29,9 @@
  if(!isAllowed)return;
  btn.style.display='inline-flex';
  const summary=document.getElementById('seatNumberSummary'); summary.style.display='block';
- const storageKey='tongdak_seat_number_map_v2';
+ // 자리 번호 지정은 현재 페이지가 열려 있는 동안에만 유지합니다.
+ // 새로고침하거나 다시 접속하면 빈 상태로 시작합니다.
  let mapping={};
- try{mapping=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(e){mapping={}}
  const roster=()=>{const root=document.querySelector('#roster');if(root){const a=[...root.querySelectorAll('.rchip')].map(x=>x.textContent.trim()).filter(Boolean);if(a.length)return a;}const el=document.querySelector('#studentNames, textarea[name="roster"]');return el&&'value'in el?el.value.split(/[\n,，]+/).map(x=>x.trim()).filter(Boolean):[]};
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let draft={};
@@ -49,7 +49,7 @@
  document.getElementById('closeSeatNumberModal').addEventListener('click',close);
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  document.getElementById('clearSeatNumberMap').addEventListener('click',()=>{draft={};render()});
- document.getElementById('saveSeatNumberMap').addEventListener('click',()=>{const names=roster();const assigned=Object.values(draft);if(new Set(assigned).size!==assigned.length){document.getElementById('seatNumberModalStatus').textContent='같은 학생이 여러 번호에 지정되어 있어요.';return}if(assigned.some(n=>!names.includes(n))){document.getElementById('seatNumberModalStatus').textContent='현재 명단에 없는 학생이 포함되어 있어요.';return}mapping={...draft};try{localStorage.setItem(storageKey,JSON.stringify(mapping))}catch(e){document.getElementById('seatNumberModalStatus').textContent='저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';return}updateSummary();document.getElementById('seatNumberModalStatus').textContent='저장했어요.';close()});
+ document.getElementById('saveSeatNumberMap').addEventListener('click',()=>{const names=roster();const assigned=Object.values(draft);if(new Set(assigned).size!==assigned.length){document.getElementById('seatNumberModalStatus').textContent='같은 학생이 여러 번호에 지정되어 있어요.';return}if(assigned.some(n=>!names.includes(n))){document.getElementById('seatNumberModalStatus').textContent='현재 명단에 없는 학생이 포함되어 있어요.';return}mapping={...draft};updateSummary();document.getElementById('seatNumberModalStatus').textContent='저장했어요.';close()});
  updateSummary();
 })();
 </script>
