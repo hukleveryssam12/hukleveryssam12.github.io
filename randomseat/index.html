@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>오둥이 자리뽑기 - 교실 자리 배치 & 랜덤 자리표</title>
-    <!-- 파비콘 설정 (오둥이 로고 SVG 인라인 적용) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='40' fill='%23FFA400'/%3E%3Cpath d='M 18 205 C 24 125, 38 52, 100 52 C 162 52, 176 125, 182 205 Z' fill='%23FFFFFF' stroke='%23000000' stroke-width='9' stroke-linejoin='round'/%3E%3Cellipse cx='85' cy='93' rx='14' ry='15' fill='%23FFFFFF' stroke='%23000000' stroke-width='6.5'/%3E%3Ccircle cx='85' cy='95' r='4.5' fill='%23000000'/%3E%3Cellipse cx='115' cy='93' rx='14' ry='15' fill='%23FFFFFF' stroke='%23000000' stroke-width='6.5'/%3E%3Ccircle cx='115' cy='95' r='4.5' fill='%23000000'/%3E%3Cpath d='M 52 126 C 52 110, 148 110, 148 126 C 148 142, 52 142, 52 126 Z' fill='%23FFA400' stroke='%23000000' stroke-width='6.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <title>🎄 오둥이 크리스마스 자리뽑기 - 교실 자리 배치 & 랜덤 자리표</title>
+    <!-- 파비콘 설정 (산타 모자 쓴 오둥이 로고 SVG 인라인 적용) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='40' fill='%23b91c1c'/%3E%3Cpath d='M 18 205 C 24 125, 38 58, 100 58 C 162 58, 176 125, 182 205 Z' fill='%23FFFFFF' stroke='%23000000' stroke-width='9' stroke-linejoin='round'/%3E%3Cpath d='M 62 62 C 74 20, 126 16, 146 52 L 130 62 Z' fill='%23dc2626' stroke='%23000000' stroke-width='7' stroke-linejoin='round'/%3E%3Ccircle cx='148' cy='52' r='11' fill='%23FFFFFF' stroke='%23000000' stroke-width='6'/%3E%3Crect x='58' y='54' width='84' height='15' rx='7' fill='%23FFFFFF' stroke='%23000000' stroke-width='6'/%3E%3Cellipse cx='85' cy='98' rx='14' ry='15' fill='%23FFFFFF' stroke='%23000000' stroke-width='6.5'/%3E%3Ccircle cx='85' cy='100' r='4.5' fill='%23000000'/%3E%3Cellipse cx='115' cy='98' rx='14' ry='15' fill='%23FFFFFF' stroke='%23000000' stroke-width='6.5'/%3E%3Ccircle cx='115' cy='100' r='4.5' fill='%23000000'/%3E%3Cpath d='M 52 130 C 52 114, 148 114, 148 130 C 148 146, 52 146, 52 130 Z' fill='%23FFA400' stroke='%23000000' stroke-width='6.5' stroke-linejoin='round'/%3E%3C/svg%3E">
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -13,12 +13,14 @@
 
         body {
             font-family: 'Jua', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #f4e8d4;
+            background-color: #143326;
             background-image:
-                linear-gradient(90deg, rgba(58, 38, 24, 0.06) 1px, transparent 1px),
-                linear-gradient(rgba(58, 38, 24, 0.06) 1px, transparent 1px),
-                linear-gradient(180deg, #fbf4e6 0%, #f1e1c6 100%);
-            background-size: 26px 26px, 26px 26px, 100% 100%;
+                radial-gradient(circle at 18% 12%, rgba(220, 38, 38, 0.22) 0%, transparent 42%),
+                radial-gradient(circle at 84% 18%, rgba(250, 204, 21, 0.16) 0%, transparent 40%),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(180deg, #102a20 0%, #1c4534 55%, #7f1d1d 100%);
+            background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px, 100% 100%;
             background-attachment: fixed;
             color: #2c1e12;
         }
@@ -27,68 +29,80 @@
             font-family: 'Jua', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        /* 레트로 오둥이 교실 카드 패널 */
+        /* 크리스마스 오둥이 교실 카드 패널 */
         .retro-panel {
-            background-color: #fffdf8;
-            border: 3px solid #3a2618;
+            background-color: #fffdf9;
+            border: 3px solid #2b1810;
             border-radius: 18px;
-            box-shadow: 4px 4px 0px #3a2618;
+            box-shadow: 4px 4px 0px #2b1810, 0 0 0 2px rgba(254, 226, 226, 0.25);
         }
 
-        /* 레트로 입체 버튼 */
+        /* 크리스마스 레트로 입체 버튼 */
         .retro-btn {
-            border: 2.5px solid #3a2618;
+            border: 2.5px solid #2b1810;
             border-radius: 12px;
             font-weight: 700;
-            box-shadow: 3px 3px 0px #3a2618;
+            box-shadow: 3px 3px 0px #2b1810;
             transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
             user-select: none;
         }
         .retro-btn:hover:not(:disabled) {
             transform: translateY(-1px);
-            box-shadow: 4px 4px 0px #3a2618;
+            box-shadow: 4px 4px 0px #2b1810;
         }
         .retro-btn:active:not(:disabled) {
             transform: translateY(2px);
-            box-shadow: 0px 0px 0px #3a2618;
+            box-shadow: 0px 0px 0px #2b1810;
         }
 
-        /* 교실 칠판 스타일 */
+        /* 크리스마스 교실 칠판 스타일 */
         .chalkboard {
-            background: linear-gradient(180deg, #1f513b 0%, #163d2c 100%);
-            border: 4px solid #5c3a21;
+            background: linear-gradient(180deg, #164e38 0%, #0f3828 100%);
+            border: 4px solid #7f1d1d;
             border-radius: 14px;
-            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 3px 3px 0px #3a2618;
-            color: #f8fafc;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45), 3px 3px 0px #2b1810;
+            color: #fefce8;
         }
 
-        /* 교실 바닥 나무 마루 느낌 */
+        /* 눈 내린 크리스마스 교실 바닥 */
         .classroom-floor {
-            background-color: #f7eedc;
+            background-color: #fbf5ea;
             background-image:
                 repeating-linear-gradient(
                     0deg,
-                    rgba(139, 94, 52, 0.08) 0px,
-                    rgba(139, 94, 52, 0.08) 2px,
+                    rgba(185, 28, 28, 0.05) 0px,
+                    rgba(185, 28, 28, 0.05) 2px,
                     transparent 2px,
                     transparent 36px
                 );
-            border: 3px solid #3a2618;
+            border: 3px solid #2b1810;
             border-radius: 16px;
         }
 
-        /* 나무 책상 유닛 */
+        /* 나무 책상 유닛 (눈 덮인 크리스마스 책상 포인트) */
         .desk-unit {
-            background: linear-gradient(180deg, #f5ca92 0%, #dfa25d 100%);
-            border: 2.5px solid #3a2618;
+            background: linear-gradient(180deg, #ffffff 0%, #ffffff 18%, #f6c98e 19%, #de9e56 100%);
+            border: 2.5px solid #2b1810;
             border-radius: 12px;
-            box-shadow: 2px 3px 0px #3a2618;
+            box-shadow: 2px 3px 0px #2b1810;
             transition: transform 0.15s ease, background 0.15s ease;
         }
         .desk-unit.empty-slot {
-            background: rgba(58, 38, 24, 0.05);
-            border: 2px dashed rgba(58, 38, 24, 0.25);
+            background: rgba(22, 78, 56, 0.06);
+            border: 2px dashed rgba(22, 78, 56, 0.28);
             box-shadow: none;
+        }
+
+        /* 반짝이는 크리스마스 전구 줄 */
+        @keyframes xmasBulbBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.88); }
+        }
+        .xmas-bulb {
+            animation: xmasBulbBlink 1.4s ease-in-out infinite;
+        }
+        .xmas-bulb:nth-child(even) {
+            animation-delay: 0.7s;
         }
 
         /* 학생 착석 팝업 애니메이션 */
@@ -226,58 +240,84 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-[#2c1e12]">
+<body class="min-h-screen flex flex-col selection:bg-rose-300 selection:text-[#2b1810] relative overflow-x-hidden">
+
+    <!-- 실시간 내리는 눈 캔버스 -->
+    <canvas id="xmas-snow-canvas" class="pointer-events-none fixed inset-0 w-full h-full z-40"></canvas>
+
+    <!-- 상단 크리스마스 전구 장식 줄 -->
+    <div class="w-full overflow-hidden py-1.5 px-2 flex justify-around items-center bg-[#0d241b]/80 border-b-2 border-[#2b1810] no-print select-none">
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+        <span class="xmas-bulb w-2.5 h-3.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+    </div>
 
     <!-- 상단 헤더 -->
     <header class="max-w-6xl w-full mx-auto px-4 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3 no-print">
         <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl overflow-hidden bg-[#FFA400] flex items-center justify-center border-[2.5px] border-[#3a2618] shadow-[3px_3px_0px_#3a2618]" title="오둥이 자리뽑기">
-                <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="오둥이 로고">
-                    <rect width="200" height="200" fill="#FFA400" />
-                    <path d="M 18 205 C 24 125, 38 52, 100 52 C 162 52, 176 125, 182 205 Z" fill="#FFFFFF" stroke="#000000" stroke-width="9" stroke-linejoin='round' />
-                    <ellipse cx="85" cy="93" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="6.5" />
-                    <circle cx="85" cy="95" r="4.5" fill="#000000" />
-                    <ellipse cx="115" cy="93" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="6.5" />
-                    <circle cx="115" cy="95" r="4.5" fill="#000000" />
-                    <path d="M 52 126 C 52 110, 148 110, 148 126 C 148 142, 52 142, 52 126 Z" fill="#FFA400" stroke="#000000" stroke-width="6.5" stroke-linejoin="round" />
+            <div class="w-12 h-12 rounded-xl overflow-hidden bg-red-700 flex items-center justify-center border-[2.5px] border-[#2b1810] shadow-[3px_3px_0px_#2b1810]" title="오둥이 크리스마스 자리뽑기">
+                <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="산타 오둥이 로고">
+                    <rect width="200" height="200" fill="#b91c1c" />
+                    <path d="M 18 205 C 24 125, 38 58, 100 58 C 162 58, 176 125, 182 205 Z" fill="#FFFFFF" stroke="#000000" stroke-width="9" stroke-linejoin="round" />
+                    <!-- 산타 모자 -->
+                    <path d="M 62 62 C 74 20, 126 16, 146 52 L 130 62 Z" fill="#dc2626" stroke="#000000" stroke-width="7" stroke-linejoin="round" />
+                    <circle cx="148" cy="52" r="11" fill="#FFFFFF" stroke="#000000" stroke-width="6" />
+                    <rect x="58" y="54" width="84" height="15" rx="7" fill="#FFFFFF" stroke="#000000" stroke-width="6" />
+                    <ellipse cx="85" cy="98" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="6.5" />
+                    <circle cx="85" cy="100" r="4.5" fill="#000000" />
+                    <ellipse cx="115" cy="98" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="6.5" />
+                    <circle cx="115" cy="100" r="4.5" fill="#000000" />
+                    <path d="M 52 130 C 52 114, 148 114, 148 130 C 148 146, 52 146, 52 130 Z" fill="#FFA400" stroke="#000000" stroke-width="6.5" stroke-linejoin="round" />
                 </svg>
             </div>
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-[#2c1e12] tracking-tight">오둥이 앉아라 자리뽑기</h1>
-                <p class="text-[11px] text-amber-800 font-bold">ODUNG CLASSROOM SEAT PICKER</p>
+                <div class="flex items-center gap-1.5">
+                    <h1 class="text-xl sm:text-2xl font-bold text-amber-100 drop-shadow-[2px_2px_0px_#2b1810] tracking-tight">🎄 오둥이 앉아라 자리뽑기</h1>
+                    <span class="px-2 py-0.5 rounded-full bg-red-600 border border-[#2b1810] text-[10px] text-white">X-MAS</span>
+                </div>
+                <p class="text-[11px] text-emerald-200 font-bold">MERRY CHRISTMAS · ODUNG CLASSROOM</p>
             </div>
         </div>
 
         <!-- 우측 컨트롤: 효과음 토글 -->
         <div class="flex items-center gap-2">
-            <button id="sound-toggle-btn" onclick="toggleSound()" class="retro-btn px-3 py-1.5 bg-emerald-200 text-emerald-950 text-xs cursor-pointer">
-                🔊 효과음 ON
+            <button id="sound-toggle-btn" onclick="toggleSound()" class="retro-btn px-3 py-1.5 bg-red-100 text-red-950 text-xs cursor-pointer">
+                🔔 효과음 ON
             </button>
         </div>
     </header>
 
     <!-- 상단 스텝 네비게이션 바 (기본 4단계, laless 로그인 시 5단계) -->
     <nav class="max-w-6xl w-full mx-auto px-4 mb-5 no-print">
-        <div id="step-nav-bar" class="retro-panel p-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#fff9ed]">
-            <button onclick="goToStep('students')" id="step-tab-students" class="step-tab retro-btn py-2 px-3 bg-[#ff9f1c] text-[#2c1e12] text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
-                <span class="step-num-badge px-1.5 py-0.5 rounded bg-[#2c1e12] text-amber-300 text-[11px]">01</span>
-                <span>우리 반 친구들</span>
+        <div id="step-nav-bar" class="retro-panel p-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#fff7ed]">
+            <button onclick="goToStep('students')" id="step-tab-students" class="step-tab retro-btn py-2 px-3 bg-red-600 text-white text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                <span class="step-num-badge px-1.5 py-0.5 rounded bg-amber-300 text-[#2b1810] text-[11px]">01</span>
+                <span>🎅 우리 반 친구들</span>
             </button>
             <button onclick="goToStep('layout')" id="step-tab-layout" class="step-tab retro-btn py-2 px-3 bg-[#f3eadc] text-stone-600 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
                 <span class="step-num-badge px-1.5 py-0.5 rounded bg-stone-500 text-white text-[11px]">02</span>
-                <span>자리 배치 선택</span>
+                <span>🎄 자리 배치 선택</span>
             </button>
             <button onclick="goToStep('secret')" id="step-tab-secret" class="hidden step-tab retro-btn py-2 px-3 bg-[#f3eadc] text-stone-600 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
                 <span class="step-num-badge px-1.5 py-0.5 rounded bg-stone-500 text-white text-[11px]">03</span>
-                <span>자리 번호 지정</span>
+                <span>🎁 자리 번호 지정</span>
             </button>
             <button onclick="goToStep('draw')" id="step-tab-draw" class="step-tab retro-btn py-2 px-3 bg-[#f3eadc] text-stone-600 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
                 <span class="step-num-badge px-1.5 py-0.5 rounded bg-stone-500 text-white text-[11px]">03</span>
-                <span>교실 자리뽑기</span>
+                <span>⛄ 교실 자리뽑기</span>
             </button>
             <button onclick="goToStep('chart')" id="step-tab-chart" class="step-tab retro-btn py-2 px-3 bg-[#f3eadc] text-stone-600 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
                 <span class="step-num-badge px-1.5 py-0.5 rounded bg-stone-500 text-white text-[11px]">04</span>
-                <span>자리표 저장</span>
+                <span>✨ 자리표 저장</span>
             </button>
         </div>
     </nav>
@@ -564,8 +604,8 @@
                     <!-- 교실 바닥 & 책상 그리드 -->
                     <div id="classroom-stage" class="classroom-floor p-4 sm:p-6 origin-top transition-transform duration-200 relative overflow-hidden">
                         <div class="chalkboard py-2.5 px-5 mb-5 flex items-center justify-between">
-                            <span class="text-xs text-emerald-200" id="chalkboard-date">2026년 11월 23일</span>
-                            <span id="chalkboard-center-text" class="text-sm sm:text-base tracking-widest">칠 판 / 교 탁</span>
+                            <span class="text-xs text-emerald-200" id="chalkboard-date">2026년 12월 16일</span>
+                            <span id="chalkboard-center-text" class="text-sm sm:text-base tracking-widest">🎄 칠 판 / 교 탁 🎅</span>
                             <span class="text-xs text-amber-300" id="chalkboard-progress">0 / 24명</span>
                         </div>
 
@@ -788,8 +828,8 @@
                 if (!tab) return;
                 const badge = tab.querySelector('.step-num-badge');
                 if (stepKey === activeStep) {
-                    tab.className = 'step-tab retro-btn py-2 px-3 bg-[#ff9f1c] text-[#2c1e12] text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer';
-                    if (badge) badge.className = 'step-num-badge px-1.5 py-0.5 rounded bg-[#2c1e12] text-amber-300 text-[11px]';
+                    tab.className = 'step-tab retro-btn py-2 px-3 bg-red-600 text-white text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer';
+                    if (badge) badge.className = 'step-num-badge px-1.5 py-0.5 rounded bg-amber-300 text-[#2b1810] text-[11px]';
                 } else {
                     tab.className = 'step-tab retro-btn py-2 px-3 bg-[#f3eadc] text-stone-600 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer';
                     if (badge) badge.className = 'step-num-badge px-1.5 py-0.5 rounded bg-stone-500 text-white text-[11px]';
@@ -1796,7 +1836,7 @@
             const progressLabel = document.getElementById('chalkboard-progress');
             const boardText = document.getElementById('chalkboard-center-text');
 
-            if (boardText) boardText.textContent = '칠 판 / 교 탁';
+            if (boardText) boardText.textContent = '🎄 칠 판 / 교 탁 🎅';
 
             startBtn.disabled = true;
             instantBtn.disabled = true;
@@ -2138,11 +2178,11 @@
             soundOn = !soundOn;
             const btn = document.getElementById('sound-toggle-btn');
             if (soundOn) {
-                btn.textContent = '🔊 효과음 ON';
-                btn.className = 'retro-btn px-3 py-1.5 bg-emerald-200 text-emerald-950 text-xs cursor-pointer';
+                btn.textContent = '🔔 효과음 ON';
+                btn.className = 'retro-btn px-3 py-1.5 bg-red-100 text-red-950 text-xs cursor-pointer';
                 playTone(660, 'square', 0.07, 0, 0.05);
             } else {
-                btn.textContent = '🔇 효과음 OFF';
+                btn.textContent = '🔕 효과음 OFF';
                 btn.className = 'retro-btn px-3 py-1.5 bg-stone-200 text-stone-500 text-xs cursor-pointer';
             }
         }
@@ -2177,6 +2217,54 @@
                 }
             }
         });
+
+        // 크리스마스 눈송이 애니메이션 (Canvas)
+        (function initChristmasSnow() {
+            const canvas = document.getElementById('xmas-snow-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            const flakeCount = Math.min(75, Math.max(35, Math.floor(width / 22)));
+            const flakes = Array.from({ length: flakeCount }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.8 + 1.5,
+                speedY: Math.random() * 0.9 + 0.45,
+                drift: Math.random() * Math.PI * 2,
+                opacity: Math.random() * 0.5 + 0.35
+            }));
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            let t = 0;
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                t += 0.015;
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.speedY;
+                    f.x += Math.sin(t + f.drift) * 0.4;
+                    if (f.y > height + 6) {
+                        f.y = -6;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 6) f.x = -6;
+                    if (f.x < -6) f.x = width + 6;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        })();
 
         // 앱 시작
         init();
