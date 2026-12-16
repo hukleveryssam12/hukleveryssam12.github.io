@@ -991,8 +991,12 @@
             const actionContainer = document.getElementById('modal-action-container');
             if (game.isReady) {
                 const label = game.actionLabel || '▶ 게임 시작';
+                // 앉아라 자리뽑기에는 통닭오락실의 실제 로그인 계정만 전달합니다.
+                const launchUrl = game.id === 'randomseat'
+                    ? (() => { let u = new URL(game.url, window.location.href); let signedIn = null; try { signedIn = localStorage.getItem(AUTH_STORAGE_KEY); } catch (e) {} if (signedIn === 'laless') u.searchParams.set('odungAccount', 'laless'); else u.searchParams.delete('odungAccount'); return u.toString(); })()
+                    : game.url;
                 actionContainer.innerHTML = `
-                    <a href="${game.url}" target="_blank" rel="noopener noreferrer" onclick="closeGameModal()" style="background-color: ${themeColor};" class="block w-full text-[#121629] text-center font-bold py-3.5 text-lg sm:text-xl shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 hover:brightness-110 active:translate-y-1 active:shadow-[0_0_0_#000] transition-all cursor-pointer">
+                    <a href="${launchUrl}" target="_blank" rel="noopener noreferrer" onclick="closeGameModal()" style="background-color: ${themeColor};" class="block w-full text-[#121629] text-center font-bold py-3.5 text-lg sm:text-xl shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 hover:brightness-110 active:translate-y-1 active:shadow-[0_0_0_#000] transition-all cursor-pointer">
                         ${label}
                     </a>
                 `;
