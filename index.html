@@ -238,7 +238,7 @@
                 몰래 / 스릴 <span class="count-badge ml-1 text-slate-400">1</span>
             </button>
             <button data-category="teacher" class="filter-btn px-4 py-2 text-xs sm:text-sm font-bold border-2 border-[#3b3363] bg-[#1e193b] text-slate-300 hover:border-slate-400 hover:text-white transition-all cursor-pointer">
-                선생님용 <span class="count-badge ml-1 text-slate-400">2</span>
+                선생님용 <span class="count-badge ml-1 text-slate-400">3</span>
             </button>
         </div>
     </section>
@@ -251,7 +251,7 @@
 
         <!-- 개발자 페이지 이동 버튼 (우측 하단) -->
         <div class="mt-12 flex justify-end">
-            <a href="https://hkssam12.pages.dev/creator/" target="_blank" rel="noopener noreferrer"
+            <a href="https://hukleveryssam12.github.io/creator/" target="_blank" rel="noopener noreferrer"
                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#120e24] border-2 border-sky-400 text-sky-400 text-xs sm:text-sm font-bold tracking-wider hover:bg-sky-400 hover:text-[#120e24] transition-all shadow-[4px_4px_0px_rgba(56,189,248,0.3)] hover:shadow-[4px_4px_0px_rgba(56,189,248,1)] hover:-translate-y-1 active:translate-y-0 active:shadow-none">
                 <span>👨‍💻 개발자 페이지</span>
                 <span class="text-[10px]">▶</span>
@@ -261,30 +261,30 @@
 
     <!-- 게임 상세 정보 팝업(모달) -->
     <div id="game-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
-        <div class="relative w-full max-w-sm bg-[#1e193b] border-[3px] border-amber-400 p-1.5 flex flex-col shadow-[0_0_30px_rgba(251,191,36,0.3)] transform scale-95 transition-transform duration-300" id="game-modal-content">
-            <div class="border border-amber-400/30 p-5 flex flex-col relative">
+        <div class="relative w-full max-w-md bg-[#1e193b] border-[3px] border-amber-400 p-1.5 flex flex-col shadow-[0_0_36px_rgba(251,191,36,0.35)] transform scale-95 transition-transform duration-300" id="game-modal-content">
+            <div id="game-modal-inner" class="border border-amber-400/30 p-6 sm:p-7 flex flex-col relative">
                 <!-- 닫기 버튼 / 게임 번호 -->
-                <div class="flex justify-between items-start mb-5">
-                    <div id="modal-game-number" class="bg-amber-400 text-[#1e193b] px-2.5 py-1 text-xs font-bold tracking-wider shadow-[2px_2px_0px_#000]">GAME 01</div>
-                    <button onclick="closeGameModal()" class="text-slate-400 hover:text-white border border-slate-500 hover:border-white px-2 py-0.5 text-sm bg-[#120e24] transition-colors shadow-[2px_2px_0px_#000] cursor-pointer">✕</button>
+                <div class="flex justify-between items-start mb-6">
+                    <div id="modal-game-number" class="bg-amber-400 text-[#1e193b] px-3 py-1 text-xs font-bold tracking-wider shadow-[2px_2px_0px_#000]">GAME 01</div>
+                    <button onclick="closeGameModal()" class="text-slate-300 hover:text-white border border-slate-500 hover:border-white px-2.5 py-1 text-sm bg-[#120e24] transition-colors shadow-[2px_2px_0px_#000] cursor-pointer">✕</button>
                 </div>
 
                 <!-- 아이콘 & 제목 -->
                 <div class="flex flex-col items-center text-center">
-                    <div class="w-24 h-24 mb-4 bg-[#120e24] border-2 border-[#3b3363] p-1.5 flex items-center justify-center shadow-inner">
+                    <div class="w-24 h-24 mb-5 bg-[#120e24] border-2 border-[#3b3363] p-1.5 flex items-center justify-center shadow-inner">
                         <div id="modal-icon-bg" class="w-full h-full bg-gradient-to-br flex items-center justify-center border border-black/40">
                             <span id="modal-icon" class="text-4xl drop-shadow-[2px_2px_0px_rgba(0,0,0,0.5)] flex items-center justify-center"></span>
                         </div>
                     </div>
-                    <h2 id="modal-title" class="text-2xl font-bold text-white mb-2 tracking-wide font-condensed drop-shadow-md">게임 제목</h2>
+                    <h2 id="modal-title" class="text-2xl sm:text-3xl font-bold text-white mb-2 tracking-wide font-condensed drop-shadow-md">게임 제목</h2>
                     <p id="modal-category-text" class="text-amber-400 text-sm mb-3 font-bold">카테고리</p>
                     
-                    <div class="border border-amber-400 px-3 py-1 mb-5 bg-[#120e24]">
+                    <div class="border border-amber-400 px-3.5 py-1 mb-5 bg-[#120e24]">
                         <span id="modal-badge" class="text-amber-400 text-xs font-bold">★ 배지</span>
                     </div>
 
                     <!-- 설명 박스 -->
-                    <div class="w-full bg-[#120e24] border border-[#3b3363] p-4 text-slate-300 text-xs sm:text-sm leading-relaxed mb-5 text-left font-condensed h-32 overflow-y-auto shadow-inner">
+                    <div class="w-full bg-[#120e24] border border-[#3b3363] p-4 text-slate-200 text-xs sm:text-sm leading-relaxed mb-5 text-left font-condensed min-h-[96px] max-h-36 overflow-y-auto shadow-inner">
                         <p id="modal-desc">게임 설명 텍스트...</p>
                     </div>
 
@@ -297,6 +297,10 @@
                     <div id="modal-action-container" class="w-full">
                         <!-- JS로 동적 삽입됨 -->
                     </div>
+
+                    <p class="mt-3.5 text-[11px] text-slate-300 tracking-wide">
+                        <span id="modal-footer-highlight" class="font-bold text-amber-300">ODUNG ARCADE</span> 오둥 오락실에서 바로 플레이하세요
+                    </p>
                 </div>
             </div>
         </div>
@@ -483,7 +487,7 @@
                 gameNumber: 'GAME 01',
                 title: '캐치마인드 (CatchMind)',
                 description: '제시어를 보고 그림을 그리면 친구들이 정답을 맞추는 실시간 그림 퀴즈 게임!',
-                url: 'https://hkssam12.pages.dev/catchmind/',
+                url: 'https://hukleveryssam12.github.io/catchmind/',
                 category: 'multi',
                 subBadge: '★ 실시간 멀티',
                 tags: ['#그림퀴즈', '#인기게임'],
@@ -499,7 +503,7 @@
                 gameNumber: 'GAME 02',
                 title: '픽셀 라이어 게임',
                 description: '우리 중 제시어를 모르는 단 한 명의 라이어는 누구?! 서로의 설명을 듣고 추리하여 정체를 밝혀내는 픽셀 심리 파티 게임!',
-                url: 'https://hkssam12.pages.dev/pixel-liar/',
+                url: 'https://hukleveryssam12.github.io/pixel-liar/',
                 category: 'multi',
                 subBadge: '★ 추리 심리 파티',
                 tags: ['#픽셀라이어', '#심리추리', '#파티게임'],
@@ -516,7 +520,7 @@
                 gameNumber: 'GAME 03',
                 title: '오둥이 피하기',
                 description: '하늘에서 떨어지는 장애물을 피해 최고 점수에 도전하는 아케이드 게임입니다.',
-                url: 'https://hkssam12.pages.dev/odung-pihagi/',
+                url: 'https://hukleveryssam12.github.io/odung-pihagi/',
                 category: 'arcade',
                 subBadge: '★ 아케이드 액션',
                 tags: ['#컨트롤', '#최고기록'],
@@ -533,7 +537,7 @@
                 gameNumber: 'GAME 04',
                 title: '스피드 타자 왕',
                 description: '제한 시간 안에 떨어지는 단어들을 빠르게 입력해 방어하는 타자 게임입니다.',
-                url: 'https://hkssam12.pages.dev/classtyping/',
+                url: 'https://hukleveryssam12.github.io/classtyping/',
                 category: 'arcade',
                 subBadge: '★ 타자 액션',
                 tags: ['#타자연습', '#시간도전'],
@@ -550,7 +554,7 @@
                 gameNumber: 'GAME 05',
                 title: '부정행위를 잡아라!',
                 description: '시험 감독관이 되어 학생들의 수상한 움직임을 포착하고 부정행위를 적발하는 스릴 만점 관찰 추리 게임입니다!',
-                url: 'https://hkssam12.pages.dev/2027gamdok/',
+                url: 'https://hukleveryssam12.github.io/2027gamdok/',
                 category: 'arcade',
                 subBadge: '★ 관찰 추리 액션',
                 tags: ['#시험감독관', '#부정행위적발', '#순발력'],
@@ -567,7 +571,7 @@
                 gameNumber: 'GAME 06',
                 title: '선생님 몰래',
                 description: '선생님이 칠판을 보거나 돌아서기 전에 눈치껏 딴짓 미션을 완수하세요! 들키지 않고 끝까지 살아남는 스릴 만점 잠입 눈치 게임입니다.',
-                url: 'https://hkssam12.pages.dev/teacher-molrae/',
+                url: 'https://hukleveryssam12.github.io/teacher-molrae/',
                 category: 'stealth',
                 subBadge: '★ 신작 출시',
                 tags: ['#눈치게임', '#스릴만점', '#신작'],
@@ -584,7 +588,7 @@
                 gameNumber: 'GAME 07',
                 title: '크리스마스 트리 만들기',
                 description: '반짝이는 오너먼트와 전구로 나만의 특별한 크리스마스 트리를 예쁘게 꾸며보는 겨울 시즌 힐링 게임입니다!',
-                url: 'https://hkssam12.pages.dev/treemando/',
+                url: 'https://hukleveryssam12.github.io/treemando/',
                 category: 'arcade',
                 subBadge: '★ 겨울 시즌 특집',
                 tags: ['#크리스마스', '#트리꾸미기', '#겨울게임'],
@@ -601,7 +605,7 @@
                 gameNumber: 'TOOL 01',
                 title: '오둥이 번호 뽑기',
                 description: '선생님을 위한 수업용 아케이드 뽑기 도구! 인형뽑기 연출로 1~N명 랜덤 추첨, 결석생 제외, 중복 방지, 자동 모둠(조) 편성까지 한 번에 해결하세요.',
-                url: 'https://hkssam12.pages.dev/randompicker/',
+                url: 'https://hukleveryssam12.github.io/randompicker/',
                 category: 'teacher',
                 subBadge: '★ 선생님용 도구',
                 tags: ['#랜덤뽑기', '#모둠편성', '#수업도구'],
@@ -618,7 +622,7 @@
                 gameNumber: 'TOOL 02',
                 title: '오둥이 앉아라 자리뽑기',
                 description: '새로운 자리, 새 짝꿍! 우리 반 자리 바꾸기를 더 즐겁게! 귀여운 오둥이 학생들의 교실 입장 애니메이션과 함께 랜덤 자리를 배정하고 자리표를 저장/인쇄해보세요.',
-                url: 'https://hkssam12.pages.dev/randomseat/',
+                url: 'https://hukleveryssam12.github.io/randomseat/',
                 category: 'teacher',
                 subBadge: '★ 선생님용 도구',
                 tags: ['#자리바꾸기', '#자리표', '#수업도구'],
@@ -627,6 +631,23 @@
                 iconBg: 'from-pink-400 to-rose-500',
                 icon: '🪑',
                 actionLabel: '▶ 이동하기',
+                isReady: true,
+                openAsPopup: true
+            },
+            {
+                id: 'runpickerhk',
+                gameNumber: 'TOOL 03',
+                title: '달려라 번호 뽑기',
+                description: '선생님용 레이싱 랜덤 뽑기 툴! 귀여운 캐릭터들의 박진감 넘치는 달리기 경주로 오늘의 발표자와 당첨 번호를 재미있게 추첨해보세요.',
+                url: 'https://hkssam12.pages.dev/runpickerhk/',
+                category: 'teacher',
+                subBadge: '★ 선생님용 도구',
+                tags: ['#달리기뽑기', '#번호추첨', '#수업도구'],
+                themeColor: '#34d399', // 네온 민트그린
+                glowColor: 'rgba(52, 211, 153, 0.25)',
+                iconBg: 'from-emerald-400 to-teal-600',
+                icon: '🏁',
+                actionLabel: '▶ 실행하기',
                 isReady: true,
                 openAsPopup: true
             }
@@ -795,8 +816,8 @@
 
             if (seatGame) {
                 seatGame.url = userId === 'laless'
-                    ? 'https://hkssam12.pages.dev/randomseat/?user=laless'
-                    : 'https://hkssam12.pages.dev/randomseat/';
+                    ? 'https://hukleveryssam12.github.io/randomseat/?user=laless'
+                    : 'https://hukleveryssam12.github.io/randomseat/';
             }
 
             if (account) {
@@ -910,45 +931,41 @@
             return '기타';
         }
 
-        // 게임 및 수업 도구 실행 함수
-        function launchGame(gameId) {
-            const game = gamesList.find(g => g.id === gameId);
-            if (!game || !game.isReady) return;
-
-            if (game.openAsPopup) {
-                const width = Math.min(1280, window.screen.availWidth - 40);
-                const height = Math.min(840, window.screen.availHeight - 40);
-                const left = Math.max(0, Math.floor((window.screen.availWidth - width) / 2));
-                const top = Math.max(0, Math.floor((window.screen.availHeight - height) / 2));
-                const popup = window.open(
-                    game.url,
-                    `odung_${game.id}`,
-                    `width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=yes,status=no,resizable=yes,scrollbars=yes`
-                );
-                if (!popup) {
-                    window.open(game.url, '_blank', 'noopener,noreferrer');
-                }
-            } else {
-                window.open(game.url, '_blank', 'noopener,noreferrer');
-            }
-            closeGameModal();
-        }
-
-        // 게임 상세 팝업 열기
+        // 게임 상세 팝업 열기 (현재 보고 있는 화면 정중앙에 모달 표시)
         function openGameModal(gameId) {
             const game = gamesList.find(g => g.id === gameId);
             if (!game) return;
 
-            document.getElementById('modal-game-number').textContent = game.gameNumber;
+            const themeColor = game.themeColor || '#4ade80';
+            const glowColor = game.glowColor || 'rgba(74, 222, 128, 0.35)';
+
+            gameModalContent.style.borderColor = themeColor;
+            gameModalContent.style.boxShadow = `0 0 38px ${glowColor}, 0 20px 50px rgba(0, 0, 0, 0.85)`;
+
+            const modalInner = document.getElementById('game-modal-inner');
+            if (modalInner) modalInner.style.borderColor = `${themeColor}55`;
+
+            const numBadge = document.getElementById('modal-game-number');
+            numBadge.textContent = game.gameNumber;
+            numBadge.style.backgroundColor = themeColor;
+            numBadge.style.color = '#121629';
+
             document.getElementById('modal-icon').innerHTML = game.icon;
             document.getElementById('modal-icon-bg').className = `w-full h-full bg-gradient-to-br ${game.iconBg} flex items-center justify-center border border-black/40`;
             document.getElementById('modal-title').textContent = game.title;
-            document.getElementById('modal-category-text').textContent = getCategoryText(game.category);
+
+            const catTextEl = document.getElementById('modal-category-text');
+            catTextEl.textContent = getCategoryText(game.category);
+            catTextEl.style.color = themeColor;
+
             document.getElementById('modal-badge').textContent = game.subBadge;
             document.getElementById('modal-desc').textContent = game.description;
 
+            const footerHighlight = document.getElementById('modal-footer-highlight');
+            if (footerHighlight) footerHighlight.style.color = themeColor;
+
             const tagsHtml = game.tags.map(tag => `
-                <span class="px-2 py-1 bg-[#130f26] border border-[#3b3363] text-slate-300 text-[11px] font-bold">
+                <span class="px-2.5 py-1 bg-[#130f26] border border-[#3b3363] text-slate-300 text-xs font-bold">
                     ${tag}
                 </span>
             `).join('');
@@ -958,9 +975,9 @@
             if (game.isReady) {
                 const label = game.actionLabel || '▶ 게임 시작';
                 actionContainer.innerHTML = `
-                    <button type="button" onclick="launchGame('${game.id}')" class="block w-full bg-amber-400 text-[#1e193b] text-center font-bold py-3.5 text-lg sm:text-xl shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 hover:shadow-[4px_6px_0px_#000] active:translate-y-1 active:shadow-[0_0_0_#000] transition-all cursor-pointer">
+                    <a href="${game.url}" target="_blank" rel="noopener noreferrer" onclick="closeGameModal()" style="background-color: ${themeColor};" class="block w-full text-[#121629] text-center font-bold py-3.5 text-lg sm:text-xl shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 hover:brightness-110 active:translate-y-1 active:shadow-[0_0_0_#000] transition-all cursor-pointer">
                         ${label}
-                    </button>
+                    </a>
                 `;
             } else {
                 actionContainer.innerHTML = `
