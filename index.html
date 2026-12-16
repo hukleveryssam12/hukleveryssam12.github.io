@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Odung Games - 오둥 게임즈</title>
-    <!-- 파비콘 설정 (오둥이 로고 SVG 인라인 적용) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='40' fill='%23FFA400'/%3E%3Cpath d='M 18 205 C 24 125, 38 52, 100 52 C 162 52, 176 125, 182 205 Z' fill='%23FFFFFF' stroke='%23000000' stroke-width='9' stroke-linejoin='round'/%3E%3Cellipse cx='85' cy='93' rx='14' ry='15' fill='%23FFFFFF' stroke='%23000000' stroke-width='6.5'/%3E%3Ccircle cx='85' cy='95' r='4.5' fill='%23000000'/%3E%3Cellipse cx='115' cy='93' rx='14' ry='15' fill='%23FFFFFF' stroke='%23000000' stroke-width='6.5'/%3E%3Ccircle cx='115' cy='95' r='4.5' fill='%23000000'/%3E%3Cpath d='M 52 126 C 52 110, 148 110, 148 126 C 148 142, 52 142, 52 126 Z' fill='%23FFA400' stroke='%23000000' stroke-width='6.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <title>Tongdak Games - 통닭 게임즈</title>
+    <!-- 파비콘 설정 (연필 든 픽셀 통닭 캐릭터 SVG 인라인 적용) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Crect width='24' height='24' rx='4' fill='%23FFF7ED'/%3E%3Cpath fill='%23231214' d='M10 2h2v1h1v1h1v2h2v2h1v6h1v3h-1v2h-2v2h-1v1h-2v-1h-2v1H8v-1H7v-2H6v-2H4v-3h2v-1h1V8h1V6h1V4h1V2zm7 5h2v12h-2V7z'/%3E%3Cpath fill='%23D62828' d='M10 3h2v1h1v1h-3V3zm1 9h1v1h1v1h-1v-1h-1v1h-1v-1h1v-1z'/%3E%3Cpath fill='%23E59824' d='M9 6h5v2h2v4h-1v2h1v3h-2v2H8v-2H6v-2H5v-2h2V8h2V6z'/%3E%3Cpath fill='%23F7D098' d='M9 13h4v4H9v-4z'/%3E%3Cpath fill='%23231214' d='M9 9h1v1H9V9zm4 0h1v1h-1V9z'/%3E%3Cpath fill='%23F9C724' d='M11 10h2v1h-2v-1z'/%3E%3Cpath fill='%23F5D7B5' d='M17 8h1v1h-1V8z'/%3E%3Cpath fill='%23F59E0B' d='M17 9h1v7h-1V9z'/%3E%3Cpath fill='%23F472B6' d='M17 16h1v2h-1v-2z'/%3E%3C/svg%3E">
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -155,21 +155,32 @@
 
     <!-- 상단 아케이드 상태바 -->
     <header class="relative z-20 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between">
-        <!-- 좌측: 오둥게임즈 로고 & 브랜드명 -->
+        <!-- 좌측: 통닭게임즈 로고 & 브랜드명 -->
         <a href="#" onclick="resetToHome(event)" class="flex items-center gap-3 group">
-            <div class="w-10 h-10 rounded-lg overflow-hidden bg-[#FFA400] flex items-center justify-center border-2 border-black shadow-[3px_3px_0px_#000] group-hover:scale-105 transition-transform">
-                <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Odung Games 로고">
-                    <rect width="200" height="200" fill="#FFA400" />
-                    <path d="M 18 205 C 24 125, 38 52, 100 52 C 162 52, 176 125, 182 205 Z" fill="#FFFFFF" stroke="#000000" stroke-width="9" stroke-linejoin="round" />
-                    <ellipse cx="85" cy="93" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="6.5" />
-                    <circle cx="85" cy="95" r="4.5" fill="#000000" />
-                    <ellipse cx="115" cy="93" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="6.5" />
-                    <circle cx="115" cy="95" r="4.5" fill="#000000" />
-                    <path d="M 52 126 C 52 110, 148 110, 148 126 C 148 142, 52 142, 52 126 Z" fill="#FFA400" stroke="#000000" stroke-width="6.5" stroke-linejoin="round" />
+            <div class="w-10 h-10 rounded-lg overflow-hidden bg-[#fff8eb] flex items-center justify-center border-2 border-black shadow-[3px_3px_0px_#000] group-hover:scale-105 transition-transform p-0.5">
+                <svg viewBox="0 0 24 24" class="w-full h-full" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-label="Tongdak Games 로고">
+                    <!-- 외곽선 & 다리 & 연필 테두리 -->
+                    <path fill="#231214" d="M10 2h2v1h1v1h1v2h2v2h1v6h1v3h-1v2h-2v2h-1v1h-2v-1h-2v1H8v-1H7v-2H6v-2H4v-3h2v-1h1V8h1V6h1V4h1V2zm7 5h2v12h-2V7z"/>
+                    <!-- 붉은 벼슬 & 턱수염 -->
+                    <path fill="#D62828" d="M10 3h2v1h1v1h-3V3zm1 9h1v1h1v1h-1v-1h-1v1h-1v-1h1v-1z"/>
+                    <!-- 노릇노릇 통닭 몸통 & 왼쪽 날개 -->
+                    <path fill="#E59824" d="M9 6h5v2h2v4h-1v2h1v3h-2v2H8v-2H6v-2H5v-2h2V8h2V6z"/>
+                    <!-- 하이라이트 -->
+                    <path fill="#F9C724" d="M13 6h1v1h-1V6z"/>
+                    <!-- 연한 배 부분 -->
+                    <path fill="#F7D098" d="M9 13h4v4H9v-4z"/>
+                    <!-- 양쪽 눈 -->
+                    <path fill="#231214" d="M9 9h1v1H9V9zm4 0h1v1h-1V9z"/>
+                    <!-- 노란 부리 -->
+                    <path fill="#F9C724" d="M11 10h2v1h-2v-1z"/>
+                    <!-- 오른손 연필 (연필심/나무/몸통/지우개) -->
+                    <path fill="#F5D7B5" d="M17 8h1v1h-1V8z"/>
+                    <path fill="#F59E0B" d="M17 9h1v7h-1V9z"/>
+                    <path fill="#F472B6" d="M17 16h1v2h-1v-2z"/>
                 </svg>
             </div>
             <span class="text-slate-300 group-hover:text-white tracking-widest text-sm sm:text-base font-bold transition-colors">
-                ODUNG GAMES
+                TONGDAK GAMES
             </span>
         </a>
 
@@ -189,31 +200,34 @@
     <!-- 히어로 섹션 (오락실 메인 간판 영역) -->
     <section class="relative z-10 pt-8 pb-10 sm:pt-10 sm:pb-12 px-4 sm:px-6 max-w-5xl w-full mx-auto text-center">
         
-        <!-- 좌측 상단 떠있는 오둥이 스티커 뱃지 -->
+        <!-- 좌측 상단 떠있는 통닭 스티커 뱃지 -->
         <div class="hidden md:flex flex-col items-center absolute left-6 top-8 sticker-badge bg-white text-slate-900 p-2 rounded-md border-2 border-slate-900 select-none">
-            <div class="w-11 h-11 rounded bg-[#FFA400] border-2 border-black overflow-hidden mb-1">
-                <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="200" height="200" fill="#FFA400" />
-                    <path d="M 18 205 C 24 125, 38 52, 100 52 C 162 52, 176 125, 182 205 Z" fill="#FFFFFF" stroke="#000000" stroke-width="10" stroke-linejoin="round" />
-                    <ellipse cx="85" cy="93" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="7" />
-                    <circle cx="85" cy="95" r="5" fill="#000000" />
-                    <ellipse cx="115" cy="93" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="7" />
-                    <circle cx="115" cy="95" r="5" fill="#000000" />
-                    <path d="M 52 126 C 52 110, 148 110, 148 126 C 148 142, 52 142, 52 126 Z" fill="#FFA400" stroke="#000000" stroke-width="7" stroke-linejoin="round" />
+            <div class="w-11 h-11 rounded bg-[#fff8eb] border-2 border-black overflow-hidden mb-1 p-0.5">
+                <svg viewBox="0 0 24 24" class="w-full h-full" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#231214" d="M10 2h2v1h1v1h1v2h2v2h1v6h1v3h-1v2h-2v2h-1v1h-2v-1h-2v1H8v-1H7v-2H6v-2H4v-3h2v-1h1V8h1V6h1V4h1V2zm7 5h2v12h-2V7z"/>
+                    <path fill="#D62828" d="M10 3h2v1h1v1h-3V3zm1 9h1v1h1v1h-1v-1h-1v1h-1v-1h1v-1z"/>
+                    <path fill="#E59824" d="M9 6h5v2h2v4h-1v2h1v3h-2v2H8v-2H6v-2H5v-2h2V8h2V6z"/>
+                    <path fill="#F9C724" d="M13 6h1v1h-1V6z"/>
+                    <path fill="#F7D098" d="M9 13h4v4H9v-4z"/>
+                    <path fill="#231214" d="M9 9h1v1H9V9zm4 0h1v1h-1V9z"/>
+                    <path fill="#F9C724" d="M11 10h2v1h-2v-1z"/>
+                    <path fill="#F5D7B5" d="M17 8h1v1h-1V8z"/>
+                    <path fill="#F59E0B" d="M17 9h1v7h-1V9z"/>
+                    <path fill="#F472B6" d="M17 16h1v2h-1v-2z"/>
                 </svg>
             </div>
-            <span class="text-[11px] font-bold leading-tight text-slate-900">오둥 오락실</span>
+            <span class="text-[11px] font-bold leading-tight text-slate-900">통닭 오락실</span>
             <span class="text-[9px] text-slate-500">누구나 · 무료</span>
         </div>
 
         <!-- 모바일용 미니 스티커 -->
         <div class="inline-flex md:hidden items-center gap-2 px-3 py-1 mb-4 bg-white text-slate-900 border-2 border-black rounded shadow-[2px_2px_0px_#000] text-xs font-bold">
-            <span>❄️</span> 오둥 오락실 WINTER OPEN!
+            <span>🍗</span> 통닭 오락실 WINTER OPEN!
         </div>
 
         <!-- 메인 타이틀 -->
         <h1 class="arcade-title text-3xl sm:text-5xl md:text-[52px] font-bold mb-4 leading-tight">
-            오둥 오락실
+            통닭 오락실
         </h1>
 
         <!-- 서브 타이틀 -->
@@ -251,7 +265,7 @@
 
         <!-- 개발자 페이지 이동 버튼 (우측 하단) -->
         <div class="mt-12 flex justify-end">
-            <a href="https://hkssam12.pages.dev/creator/" target="_blank" rel="noopener noreferrer"
+            <a href="https://hukleveryssam12.github.io/creator/" target="_blank" rel="noopener noreferrer"
                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#120e24] border-2 border-sky-400 text-sky-400 text-xs sm:text-sm font-bold tracking-wider hover:bg-sky-400 hover:text-[#120e24] transition-all shadow-[4px_4px_0px_rgba(56,189,248,0.3)] hover:shadow-[4px_4px_0px_rgba(56,189,248,1)] hover:-translate-y-1 active:translate-y-0 active:shadow-none">
                 <span>👨‍💻 개발자 페이지</span>
                 <span class="text-[10px]">▶</span>
@@ -299,7 +313,7 @@
                     </div>
 
                     <p class="mt-3.5 text-[11px] text-slate-300 tracking-wide">
-                        <span id="modal-footer-highlight" class="font-bold text-amber-300">ODUNG ARCADE</span> 오둥 오락실에서 바로 플레이하세요
+                        <span id="modal-footer-highlight" class="font-bold text-amber-300">TONGDAK ARCADE</span> 통닭 오락실에서 바로 플레이하세요
                     </p>
                 </div>
             </div>
@@ -320,18 +334,21 @@
 
                 <!-- 로고 & 타이틀 -->
                 <div class="flex flex-col items-center text-center mb-5">
-                    <div class="w-16 h-16 mb-3 rounded-lg overflow-hidden bg-[#FFA400] border-2 border-black shadow-[3px_3px_0px_#000]">
-                        <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="200" height="200" fill="#FFA400" />
-                            <path d="M 18 205 C 24 125, 38 52, 100 52 C 162 52, 176 125, 182 205 Z" fill="#FFFFFF" stroke="#000000" stroke-width="10" stroke-linejoin="round" />
-                            <ellipse cx="85" cy="93" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="7" />
-                            <circle cx="85" cy="95" r="5" fill="#000000" />
-                            <ellipse cx="115" cy="93" rx="14" ry="15" fill="#FFFFFF" stroke="#000000" stroke-width="7" />
-                            <circle cx="115" cy="95" r="5" fill="#000000" />
-                            <path d="M 52 126 C 52 110, 148 110, 148 126 C 148 142, 52 142, 52 126 Z" fill="#FFA400" stroke="#000000" stroke-width="7" stroke-linejoin="round" />
+                    <div class="w-16 h-16 mb-3 rounded-lg overflow-hidden bg-[#fff8eb] border-2 border-black shadow-[3px_3px_0px_#000] p-1">
+                        <svg viewBox="0 0 24 24" class="w-full h-full" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#231214" d="M10 2h2v1h1v1h1v2h2v2h1v6h1v3h-1v2h-2v2h-1v1h-2v-1h-2v1H8v-1H7v-2H6v-2H4v-3h2v-1h1V8h1V6h1V4h1V2zm7 5h2v12h-2V7z"/>
+                            <path fill="#D62828" d="M10 3h2v1h1v1h-3V3zm1 9h1v1h1v1h-1v-1h-1v1h-1v-1h1v-1z"/>
+                            <path fill="#E59824" d="M9 6h5v2h2v4h-1v2h1v3h-2v2H8v-2H6v-2H5v-2h2V8h2V6z"/>
+                            <path fill="#F9C724" d="M13 6h1v1h-1V6z"/>
+                            <path fill="#F7D098" d="M9 13h4v4H9v-4z"/>
+                            <path fill="#231214" d="M9 9h1v1H9V9zm4 0h1v1h-1V9z"/>
+                            <path fill="#F9C724" d="M11 10h2v1h-2v-1z"/>
+                            <path fill="#F5D7B5" d="M17 8h1v1h-1V8z"/>
+                            <path fill="#F59E0B" d="M17 9h1v7h-1V9z"/>
+                            <path fill="#F472B6" d="M17 16h1v2h-1v-2z"/>
                         </svg>
                     </div>
-                    <h2 class="text-xl font-bold text-white tracking-wide">오둥 오락실 로그인</h2>
+                    <h2 class="text-xl font-bold text-white tracking-wide">통닭 오락실 로그인</h2>
                     <p class="text-xs text-slate-400 mt-1">아이디와 비밀번호를 입력해 주세요</p>
                 </div>
 
@@ -368,7 +385,7 @@
                 </div>
 
                 <div id="welcome-icon-box" class="w-20 h-20 mb-4 bg-[#120e24] border-2 border-amber-400/60 flex items-center justify-center text-4xl shadow-inner">
-                    🦆
+                    🍗
                 </div>
 
                 <h2 id="welcome-title" class="text-xl sm:text-2xl font-bold text-white mb-2.5 leading-snug">
@@ -376,7 +393,7 @@
                 </h2>
 
                 <p id="welcome-subtitle" class="text-xs sm:text-sm text-amber-200/90 leading-relaxed mb-6 px-2">
-                    오둥오락실에서 번호, 자리, 다양한 클래스 게임을 즐겨보세요.
+                    통닭 오락실에서 번호, 자리, 다양한 클래스 게임을 즐겨보세요.
                 </p>
 
                 <button id="welcome-confirm-btn" onclick="closeWelcomeModal()" class="w-full bg-amber-400 text-[#1e193b] font-bold py-3.5 text-base sm:text-lg shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 hover:shadow-[4px_6px_0px_#000] active:translate-y-1 active:shadow-[0_0_0_#000] transition-all cursor-pointer">
@@ -396,7 +413,7 @@
 
     <!-- 푸터 -->
     <footer class="relative z-10 border-t-2 border-[#2a224d] bg-[#120d21] py-6 px-4 text-center text-slate-400 text-xs tracking-wider">
-        <p>INSERT COIN TO PLAY • © 2026 ODUNG GAMES. ALL RIGHTS RESERVED.</p>
+        <p>INSERT COIN TO PLAY • © 2026 TONGDAK GAMES. ALL RIGHTS RESERVED.</p>
     </footer>
 
     <script>
@@ -487,7 +504,7 @@
                 gameNumber: 'GAME 01',
                 title: '캐치마인드 (CatchMind)',
                 description: '제시어를 보고 그림을 그리면 친구들이 정답을 맞추는 실시간 그림 퀴즈 게임!',
-                url: 'https://hkssam12.pages.dev/catchmind/',
+                url: 'https://hukleveryssam12.github.io/catchmind/',
                 category: 'multi',
                 subBadge: '★ 실시간 멀티',
                 tags: ['#그림퀴즈', '#인기게임'],
@@ -503,7 +520,7 @@
                 gameNumber: 'GAME 02',
                 title: '픽셀 라이어 게임',
                 description: '우리 중 제시어를 모르는 단 한 명의 라이어는 누구?! 서로의 설명을 듣고 추리하여 정체를 밝혀내는 픽셀 심리 파티 게임!',
-                url: 'https://hkssam12.pages.dev/pixel-liar/',
+                url: 'https://hukleveryssam12.github.io/pixel-liar/',
                 category: 'multi',
                 subBadge: '★ 추리 심리 파티',
                 tags: ['#픽셀라이어', '#심리추리', '#파티게임'],
@@ -520,7 +537,7 @@
                 gameNumber: 'GAME 03',
                 title: '오둥이 피하기',
                 description: '하늘에서 떨어지는 장애물을 피해 최고 점수에 도전하는 아케이드 게임입니다.',
-                url: 'https://hkssam12.pages.dev/odung-pihagi/',
+                url: 'https://hukleveryssam12.github.io/odung-pihagi/',
                 category: 'arcade',
                 subBadge: '★ 아케이드 액션',
                 tags: ['#컨트롤', '#최고기록'],
@@ -537,7 +554,7 @@
                 gameNumber: 'GAME 04',
                 title: '스피드 타자 왕',
                 description: '제한 시간 안에 떨어지는 단어들을 빠르게 입력해 방어하는 타자 게임입니다.',
-                url: 'https://hkssam12.pages.dev/classtyping/',
+                url: 'https://hukleveryssam12.github.io/classtyping/',
                 category: 'arcade',
                 subBadge: '★ 타자 액션',
                 tags: ['#타자연습', '#시간도전'],
@@ -554,7 +571,7 @@
                 gameNumber: 'GAME 05',
                 title: '부정행위를 잡아라!',
                 description: '시험 감독관이 되어 학생들의 수상한 움직임을 포착하고 부정행위를 적발하는 스릴 만점 관찰 추리 게임입니다!',
-                url: 'https://hkssam12.pages.dev/2027gamdok/',
+                url: 'https://hukleveryssam12.github.io/2027gamdok/',
                 category: 'arcade',
                 subBadge: '★ 관찰 추리 액션',
                 tags: ['#시험감독관', '#부정행위적발', '#순발력'],
@@ -571,7 +588,7 @@
                 gameNumber: 'GAME 06',
                 title: '선생님 몰래',
                 description: '선생님이 칠판을 보거나 돌아서기 전에 눈치껏 딴짓 미션을 완수하세요! 들키지 않고 끝까지 살아남는 스릴 만점 잠입 눈치 게임입니다.',
-                url: 'https://hkssam12.pages.dev/teacher-molrae/',
+                url: 'https://hukleveryssam12.github.io/teacher-molrae/',
                 category: 'stealth',
                 subBadge: '★ 신작 출시',
                 tags: ['#눈치게임', '#스릴만점', '#신작'],
@@ -588,7 +605,7 @@
                 gameNumber: 'GAME 07',
                 title: '크리스마스 트리 만들기',
                 description: '반짝이는 오너먼트와 전구로 나만의 특별한 크리스마스 트리를 예쁘게 꾸며보는 겨울 시즌 힐링 게임입니다!',
-                url: 'https://hkssam12.pages.dev/treemando/',
+                url: 'https://hukleveryssam12.github.io/treemando/',
                 category: 'arcade',
                 subBadge: '★ 겨울 시즌 특집',
                 tags: ['#크리스마스', '#트리꾸미기', '#겨울게임'],
@@ -605,7 +622,7 @@
                 gameNumber: 'TOOL 01',
                 title: '오둥이 번호 뽑기',
                 description: '선생님을 위한 수업용 아케이드 뽑기 도구! 인형뽑기 연출로 1~N명 랜덤 추첨, 결석생 제외, 중복 방지, 자동 모둠(조) 편성까지 한 번에 해결하세요.',
-                url: 'https://hkssam12.pages.dev/randompicker/',
+                url: 'https://hukleveryssam12.github.io/randompicker/',
                 category: 'teacher',
                 subBadge: '★ 선생님용 도구',
                 tags: ['#랜덤뽑기', '#모둠편성', '#수업도구'],
@@ -622,7 +639,7 @@
                 gameNumber: 'TOOL 02',
                 title: '오둥이 앉아라 자리뽑기',
                 description: '새로운 자리, 새 짝꿍! 우리 반 자리 바꾸기를 더 즐겁게! 귀여운 오둥이 학생들의 교실 입장 애니메이션과 함께 랜덤 자리를 배정하고 자리표를 저장/인쇄해보세요.',
-                url: 'https://hkssam12.pages.dev/randomseat/',
+                url: 'https://hukleveryssam12.github.io/randomseat/',
                 category: 'teacher',
                 subBadge: '★ 선생님용 도구',
                 tags: ['#자리바꾸기', '#자리표', '#수업도구'],
@@ -660,17 +677,17 @@
                 passwords: ['sofl2026!'],
                 displayName: '이경민 선생님',
                 badge: '★ WELCOME ★',
-                icon: '🦆',
+                icon: '🍗',
                 welcomeTitle: '이경민 선생님, 환영합니다.',
-                welcomeSubtitle: '오둥오락실에서 번호, 자리, 다양한 클래스 게임을 즐겨보세요.'
+                welcomeSubtitle: '통닭 오락실에서 번호, 자리, 다양한 클래스 게임을 즐겨보세요.'
             },
             huklevery: {
                 passwords: ['soflch2026!'],
-                displayName: '오둥오락실 개발자',
+                displayName: '통닭 오락실 개발자',
                 badge: '★ DEVELOPER MODE ★',
                 icon: '👨‍💻',
-                welcomeTitle: '오둥오락실 개발자님, 환영합니다.',
-                welcomeSubtitle: '오둥오락실 개발자 모드에 오신 것을 환영합니다.'
+                welcomeTitle: '통닭 오락실 개발자님, 환영합니다.',
+                welcomeSubtitle: '통닭 오락실 개발자 모드에 오신 것을 환영합니다.'
             }
         };
 
@@ -816,14 +833,14 @@
 
             if (seatGame) {
                 seatGame.url = userId === 'laless'
-                    ? 'https://hkssam12.pages.dev/randomseat/?user=laless'
-                    : 'https://hkssam12.pages.dev/randomseat/';
+                    ? 'https://hukleveryssam12.github.io/randomseat/?user=laless'
+                    : 'https://hukleveryssam12.github.io/randomseat/';
             }
 
             if (account) {
                 area.innerHTML = `
                     <span class="px-3 py-1.5 bg-[#121629] border-2 border-amber-400 text-amber-300 text-xs sm:text-sm font-bold tracking-wide shadow-[0_0_10px_rgba(251,191,36,0.25)]">
-                        🦆 ${account.displayName}
+                        🍗 ${account.displayName}
                     </span>
                     <button onclick="logoutUser()" class="px-2.5 py-1.5 bg-[#120e24] border-2 border-slate-500 text-slate-300 hover:border-rose-400 hover:text-rose-300 text-xs font-bold transition-colors cursor-pointer">
                         로그아웃
