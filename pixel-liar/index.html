@@ -474,6 +474,20 @@
             </div>
           </div>
 
+          <!-- 투표 시간 -->
+          <div class="setting-row">
+            <span class="setting-label">투표 시간</span>
+            <div class="flex flex-wrap gap-1.5" data-setting-group="voteTime">
+              <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 10)">10초</button>
+              <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 15)">15초</button>
+              <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 20)">20초</button>
+              <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 30)">30초</button>
+              <button type="button" class="setting-chip active" onclick="App.setSetting('voteTime', 60)">60초</button>
+              <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 90)">90초</button>
+              <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 120)">120초</button>
+            </div>
+          </div>
+
           <!-- 4. 라운드 -->
           <div class="setting-row">
             <span class="setting-label">라운드</span>
@@ -1680,6 +1694,7 @@
           gridSize: s.gridSize,
           liarCount: s.liarCount,
           drawTime: s.drawTime,
+          voteTime: s.voteTime,
           maxRounds: s.maxRounds,
           nextRoundMode: s.nextRoundMode,
           tipNameMode: s.tipNameMode,
@@ -2544,18 +2559,30 @@
             <div onclick="App.selectVoteCard('${p.id}')"
               class="p-4 border-2 cursor-pointer transition-colors ${isVoted ? 'border-[#ff3b9a] bg-[#240d1b]' : isSelected ? 'border-[#ffd426] bg-[#171e30]' : 'border-[#2d3b55] bg-[#0e1422] hover:border-[#64748b]'}">
               <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 min-w-0">
                   <canvas data-vote-av="${p.id}" width="44" height="44" class="pixelated w-11 h-11 shrink-0"></canvas>
-                  <div>
-              <div class="text-xs text-[#94a3b8] mb-1.5">투표 시간</div>
-              <div class="flex flex-wrap gap-1.5" data-setting-group="voteTime">
-                <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 10)">10초</button>
-                <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 15)">15초</button>
-                <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 20)">20초</button>
-                <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 30)">30초</button>
-                <button type="button" class="setting-chip active" onclick="App.setSetting('voteTime', 60)">60초</button>
-                <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 90)">90초</button>
-                <button type="button" class="setting-chip" onclick="App.setSetting('voteTime', 120)">120초</button>
+                  <div class="truncate">
+                    <div class="text-base font-bold text-white truncate">${this.escapeHtml(p.name)}</div>
+                    <div class="text-xs text-[#94a3b8]">득표 ${voters.length}표</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                  ${isVoted
+                    ? `<button type="button" onclick="App.submitVote(null)" class="px-3 py-1.5 text-xs font-bold bg-[#1e293b] border border-[#ff3b9a] text-[#ff3b9a] cursor-pointer">취소</button>`
+                    : `<button type="button" onclick="App.submitVote('${p.id}')" class="px-3 py-1.5 text-xs font-bold ${isSelected ? 'bg-[#ffd426] text-[#141002]' : 'bg-[#34f57a] text-[#07130c]'} cursor-pointer">투표</button>`
+                  }
+                </div>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-1.5 min-h-[28px]">
+                ${voters.length > 0
+                  ? voters.map((v) => `
+                    <div class="flex items-center gap-1 px-2 py-0.5 bg-[#090e18] border border-white/15">
+                      <canvas data-voter-mini="${p.id}_${v.id}" width="20" height="20" class="pixelated w-5 h-5"></canvas>
+                      <span class="text-[11px] text-[#ffd426]">${this.escapeHtml(v.name)}</span>
+                    </div>
+                  `).join("")
+                  : `<span class="text-[11px] text-[#64748b]">아직 투표한 친구가 없어요</span>`
+                }
               </div>
             </div>
           `;
