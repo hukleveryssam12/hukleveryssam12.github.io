@@ -29,7 +29,7 @@
   <p id="seatNumberModalStatus" role="status" style="margin-top:10px;font-size:13px;color:#655d50"></p>
  </div>
 </div>
-<script>
+<script> 
 (()=>{
  'use strict';
  const params=new URLSearchParams(location.search);
@@ -44,8 +44,8 @@
  setup.hidden=false;
  const tracks={raccoon:'01_jungle(1).mp3',planet:'02_space(1).mp3',pirate:'03_sea(1).mp3'};
  const audio=new Audio();
- audio.preload='auto'; audio.loop=false; audio.volume=0; audio.muted=false;
- let currentKey='', isPlaying=false, fadeTimer=0, unlocked=false, unlockPending=false;
+ audio.preload='auto'; audio.loop=false; audio.volume=0; audio.muted=true;
+ let currentKey='', isPlaying=false, fadeTimer=0, unlockPending=false;
  const setButton=()=>{toggle.textContent=isPlaying?'노래 끄기':'노래 켜기';};
  const clearFade=()=>{if(fadeTimer){clearInterval(fadeTimer);fadeTimer=0;}};
  const loadTrack=()=>{
@@ -62,40 +62,29 @@
  const resetAudio=()=>{
   try{audio.currentTime=0}catch(e){}
   audio.volume=0;
-  audio.muted=false;
  };
  const stop=()=>{
-  clearFade(); audio.pause(); resetAudio();
-  isPlaying=false; setButton();
+  clearFade(); audio.pause(); audio.muted=true; resetAudio();
+  isPlaying=false; unlockPending=false; setButton();
  };
- // Prime audio playback during a real click. Muted playback is permitted by browsers;
- // after it starts, pause and rewind so the selected song begins at the finish.
+ // Keep the song running silently from the user's Start click.
+ // This preserves browser playback permission until the finish event.
  const unlockFromGesture=()=>{
   if(!loadTrack())return;
   clearFade();
-  audio.pause();
   audio.muted=true;
   audio.volume=0;
+  try{audio.currentTime=0}catch(e){}
   unlockPending=true;
   const p=audio.play();
   if(p&&typeof p.then==='function'){
    p.then(()=>{
-    unlocked=true; unlockPending=false;
-    audio.pause();
-    try{audio.currentTime=0}catch(e){}
-    audio.muted=false; audio.volume=0;
-    isPlaying=false; setButton();
+    unlockPending=false;
+    // Intentionally keep it playing muted; it will be unmuted at the finish.
    }).catch(()=>{
-    unlocked=false; unlockPending=false;
-    audio.muted=false; audio.volume=0;
-    isPlaying=false; setButton();
+    unlockPending=false;
    });
-  }else{
-   unlocked=true; unlockPending=false;
-   audio.pause();
-   try{audio.currentTime=0}catch(e){}
-   audio.muted=false; audio.volume=0;
-  }
+  }else unlockPending=false;
  };
  const startFade=()=>{
   clearFade();
@@ -109,24 +98,26 @@
  const playAtFinish=()=>{
   if(!loadTrack())return;
   clearFade();
-  audio.pause();
   try{audio.currentTime=0}catch(e){}
-  audio.muted=false;
   audio.volume=0;
-  const p=audio.play();
-  if(p&&typeof p.then==='function'){
-   p.then(()=>{
-    isPlaying=true; setButton();
-    startFade();
-   }).catch(()=>{
-    isPlaying=false; setButton();
-    // Keep the manual control available if this browser blocks automatic playback.
-    toggle.hidden=false;
-   });
-  }else{
+  audio.muted=false;
+  const beginFade=()=>{
    isPlaying=true; setButton();
    startFade();
+  };
+  // Usually already playing silently from the Start click, so no new
+  // autoplay request is needed after the bell/animation has finished.
+  if(!audio.paused){
+   beginFade();
+   return;
   }
+  const p=audio.play();
+  if(p&&typeof p.then==='function'){
+   p.then(beginFade).catch(()=>{
+    isPlaying=false; setButton();
+    toggle.hidden=false;
+   });
+  }else beginFade();
  };
  go.addEventListener('click',unlockFromGesture,{capture:true});
  const again=document.getElementById('againBtn');
@@ -138,7 +129,8 @@
  toggle.addEventListener('click',()=>{
   if(isPlaying){stop();return;}
   if(!loadTrack())return;
-  clearFade(); audio.pause(); audio.muted=false; audio.volume=1;
+  clearFade();
+  audio.muted=false; audio.volume=1;
   const p=audio.play();
   if(p&&typeof p.then==='function')p.then(()=>{isPlaying=true;setButton();}).catch(()=>{isPlaying=false;setButton();});
   else{isPlaying=true;setButton();}
@@ -147,7 +139,9 @@
   stop(); currentKey='';
   if(select.value)loadTrack();
  });
- audio.addEventListener('pause',()=>{if(!audio.ended&&!unlockPending){isPlaying=false;setButton();}});
+ audio.addEventListener('pause',()=>{
+  if(!audio.ended&&!unlockPending){isPlaying=false;setButton();}
+ });
  audio.addEventListener('ended',()=>{isPlaying=false;setButton();});
  audio.addEventListener('error',()=>{isPlaying=false;setButton();});
  document.addEventListener('visibilitychange',()=>{
