@@ -87,57 +87,76 @@
  const audio=new Audio();
  audio.preload='auto';
  audio.loop=false;
- let unlocked=false, playing=false, fadeTimer=0, selected='';
+ let playing=false, fadeTimer=0, armed=false;
  const setButton=()=>{toggle.textContent=playing?'노래 끄기':'노래 켜기';};
  function stop(){
   clearInterval(fadeTimer); fadeTimer=0;
-  audio.pause(); audio.currentTime=0; audio.volume=1;
-  playing=false; setButton();
+  audio.pause(); audio.currentTime=0; audio.muted=false; audio.volume=1;
+  playing=false; armed=false; setButton();
  }
- async function playSelected(){
-  selected=select.value;
-  if(!selected||!tracks[selected]){stop();return;}
+ function beginFadeIn(){
+  if(!select.value||!tracks[select.value])return;
   clearInterval(fadeTimer); fadeTimer=0;
+  // 클릭 순간부터 무음으로 재생해 브라우저의 자동재생 제한을 피하고,
+  // 자리 배치 완료 후 처음부터 소리를 서서히 올립니다.
+  if(!armed){
+   audio.src=tracks[select.value];
+   audio.currentTime=0;
+   audio.muted=false;
+   audio.volume=1;
+   audio.play().then(()=>{playing=true;setButton();}).catch(()=>{playing=false;setButton();});
+   return;
+  }
+  audio.currentTime=0;
+  audio.muted=false;
+  audio.volume=0;
+  const started=Date.now(), duration=2500;
+  playing=true; setButton();
+  fadeTimer=setInterval(()=>{
+   const p=Math.min(1,(Date.now()-started)/duration);
+   audio.volume=p;
+   if(p>=1){clearInterval(fadeTimer);fadeTimer=0;}
+  },40);
+ }
+ // 교실 문 열기 버튼을 누른 시점에 선택 곡을 무음으로 미리 재생한다.
+ // 실제 소리는 자리 배치 완료 이벤트 뒤에만 켠다.
+ go.addEventListener('click',()=>{
+  const key=select.value;
+  if(!key||!tracks[key]){stop();return;}
+  clearInterval(fadeTimer);fadeTimer=0;
   audio.pause();
-  audio.src=tracks[selected];
+  audio.src=tracks[key];
   audio.currentTime=0;
   audio.volume=0;
-  try{
-   await audio.play();
-   playing=true; setButton();
-   const start=Date.now(), duration=2200;
-   fadeTimer=setInterval(()=>{
-    const p=Math.min(1,(Date.now()-start)/duration);
-    audio.volume=p;
-    if(p>=1){clearInterval(fadeTimer);fadeTimer=0;}
-   },50);
-  }catch(e){
-   playing=false; setButton();
-   // 브라우저가 자동 재생을 막으면 결과 화면의 켜기 버튼으로 시작할 수 있어요.
-  }
- }
- // 첫 번째 사용자 클릭에서 재생 권한을 미리 확보해, 추첨 종료 뒤 자동 재생되도록 합니다.
- go.addEventListener('click',()=>{
-  selected=select.value;
-  if(!selected||!tracks[selected])return;
-  audio.src=tracks[selected];
   audio.muted=true;
   const p=audio.play();
-  if(p&&p.then)p.then(()=>{audio.pause();audio.currentTime=0;audio.muted=false;unlocked=true;}).catch(()=>{audio.muted=false;});
-  else {audio.pause();audio.muted=false;unlocked=true;}
+  if(p&&p.then){
+   p.then(()=>{armed=true;playing=true;setButton();})
+    .catch(()=>{armed=false;playing=false;setButton();});
+  }else{armed=true;playing=true;setButton();}
  },{capture:true});
  window.addEventListener('seatdraw:finished',()=>{
   toggle.hidden=false;
-  if(select.value)playSelected();
-  else {playing=false;setButton();}
+  if(select.value)beginFadeIn();
+  else {stop();}
  });
  toggle.addEventListener('click',()=>{
   if(playing){stop();return;}
   if(!select.value){select.focus();return;}
-  playSelected();
+  if(audio.src&&armed){
+   audio.muted=false;audio.volume=1;
+   if(audio.paused)audio.play().catch(()=>{});
+   playing=true;setButton();
+  }else beginFadeIn();
  });
  select.addEventListener('change',()=>{
-  if(playing)playSelected();
+  if(armed){
+   audio.pause();audio.src=tracks[select.value]||'';
+   if(select.value){
+    audio.currentTime=0;audio.muted=true;audio.volume=0;
+    audio.play().then(()=>{armed=true;}).catch(()=>{armed=false;});
+   }else stop();
+  }
  });
  audio.addEventListener('ended',()=>{playing=false;setButton();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){audio.pause();playing=false;setButton();}});
