@@ -44,61 +44,88 @@
  setup.hidden=false;
  const tracks={raccoon:'01_jungle(1).mp3',planet:'02_space(1).mp3',pirate:'03_sea(1).mp3'};
  const audio=new Audio();
- audio.preload='auto'; audio.loop=false; audio.volume=0;
- let currentKey='', isPlaying=false, fadeTimer=0, unlocked=false, drawStarted=false;
+ audio.preload='auto'; audio.loop=false; audio.volume=0; audio.muted=false;
+ let currentKey='', isPlaying=false, fadeTimer=0, unlocked=false, unlockPending=false;
  const setButton=()=>{toggle.textContent=isPlaying?'노래 끄기':'노래 켜기';};
  const clearFade=()=>{if(fadeTimer){clearInterval(fadeTimer);fadeTimer=0;}};
  const loadTrack=()=>{
   const key=select.value;
   if(!key||!tracks[key])return false;
   if(currentKey!==key){
-   audio.pause(); audio.src=new URL(tracks[key],document.baseURI).href;
-   audio.load(); currentKey=key;
+   audio.pause();
+   audio.src=new URL(tracks[key],document.baseURI).href;
+   currentKey=key;
+   audio.load();
   }
   return true;
  };
- const stop=()=>{
-  clearFade(); audio.pause();
+ const resetAudio=()=>{
   try{audio.currentTime=0}catch(e){}
-  audio.volume=0; isPlaying=false; setButton();
+  audio.volume=0;
+  audio.muted=false;
  };
- // Call play directly in the user's click gesture to obtain the browser's media activation.
- // Once playback is confirmed, pause and reset so the song does not run silently during the draw.
+ const stop=()=>{
+  clearFade(); audio.pause(); resetAudio();
+  isPlaying=false; setButton();
+ };
+ // Prime audio playback during a real click. Muted playback is permitted by browsers;
+ // after it starts, pause and rewind so the selected song begins at the finish.
  const unlockFromGesture=()=>{
   if(!loadTrack())return;
-  drawStarted=true; clearFade(); audio.volume=0;
+  clearFade();
+  audio.pause();
+  audio.muted=true;
+  audio.volume=0;
+  unlockPending=true;
   const p=audio.play();
   if(p&&typeof p.then==='function'){
    p.then(()=>{
-    unlocked=true;
+    unlocked=true; unlockPending=false;
     audio.pause();
     try{audio.currentTime=0}catch(e){}
-    audio.volume=0; isPlaying=false; setButton();
-   }).catch(()=>{unlocked=false; isPlaying=false; setButton();});
+    audio.muted=false; audio.volume=0;
+    isPlaying=false; setButton();
+   }).catch(()=>{
+    unlocked=false; unlockPending=false;
+    audio.muted=false; audio.volume=0;
+    isPlaying=false; setButton();
+   });
   }else{
-   unlocked=true; audio.pause();
+   unlocked=true; unlockPending=false;
+   audio.pause();
    try{audio.currentTime=0}catch(e){}
+   audio.muted=false; audio.volume=0;
   }
+ };
+ const startFade=()=>{
+  clearFade();
+  const began=performance.now(), duration=500;
+  fadeTimer=setInterval(()=>{
+   const ratio=Math.min(1,(performance.now()-began)/duration);
+   audio.volume=ratio;
+   if(ratio>=1)clearFade();
+  },20);
  };
  const playAtFinish=()=>{
   if(!loadTrack())return;
-  clearFade(); audio.volume=0;
+  clearFade();
+  audio.pause();
   try{audio.currentTime=0}catch(e){}
+  audio.muted=false;
+  audio.volume=0;
   const p=audio.play();
   if(p&&typeof p.then==='function'){
    p.then(()=>{
     isPlaying=true; setButton();
-    const began=performance.now(), duration=500;
-    fadeTimer=setInterval(()=>{
-     const ratio=Math.min(1,(performance.now()-began)/duration);
-     audio.volume=ratio;
-     if(ratio>=1)clearFade();
-    },20);
-   }).catch(()=>{isPlaying=false;setButton();});
+    startFade();
+   }).catch(()=>{
+    isPlaying=false; setButton();
+    // Keep the manual control available if this browser blocks automatic playback.
+    toggle.hidden=false;
+   });
   }else{
    isPlaying=true; setButton();
-   const began=performance.now(), duration=500;
-   fadeTimer=setInterval(()=>{const ratio=Math.min(1,(performance.now()-began)/duration);audio.volume=ratio;if(ratio>=1)clearFade();},20);
+   startFade();
   }
  };
  go.addEventListener('click',unlockFromGesture,{capture:true});
@@ -111,18 +138,23 @@
  toggle.addEventListener('click',()=>{
   if(isPlaying){stop();return;}
   if(!loadTrack())return;
-  clearFade(); audio.volume=1;
+  clearFade(); audio.pause(); audio.muted=false; audio.volume=1;
   const p=audio.play();
   if(p&&typeof p.then==='function')p.then(()=>{isPlaying=true;setButton();}).catch(()=>{isPlaying=false;setButton();});
   else{isPlaying=true;setButton();}
  });
- select.addEventListener('change',()=>{stop();currentKey='';if(select.value)loadTrack();});
- audio.addEventListener('playing',()=>{if(drawStarted){/* status is finalized by play promise */}});
- audio.addEventListener('pause',()=>{if(!audio.ended){isPlaying=false;setButton();}});
+ select.addEventListener('change',()=>{
+  stop(); currentKey='';
+  if(select.value)loadTrack();
+ });
+ audio.addEventListener('pause',()=>{if(!audio.ended&&!unlockPending){isPlaying=false;setButton();}});
  audio.addEventListener('ended',()=>{isPlaying=false;setButton();});
  audio.addEventListener('error',()=>{isPlaying=false;setButton();});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&!audio.paused){audio.pause();isPlaying=false;setButton();}});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&!audio.paused){audio.pause();isPlaying=false;setButton();}
+ });
  setButton();
+ if(select.value)loadTrack();
 })();
 </script>
 
