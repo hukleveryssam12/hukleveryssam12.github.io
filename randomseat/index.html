@@ -33,43 +33,6 @@
 (()=>{
  'use strict';
  const params=new URLSearchParams(location.search);
- let isAllowed=params.get('account')==='laless';
- try{isAllowed=isAllowed||localStorage.getItem('odung_arcade_logged_in_user_v1')==='laless'}catch(e){}
- const btn=document.getElementById('openSeatNumberModal'), modal=document.getElementById('seatNumberModal');
- if(!btn||!modal)return;
- if(!isAllowed)return;
- btn.style.display='inline-flex';
- const summary=document.getElementById('seatNumberSummary'); summary.style.display='block';
- // 자리 번호 지정은 현재 페이지가 열려 있는 동안에만 유지합니다.
- // 새로고침하거나 다시 접속하면 빈 상태로 시작합니다.
- let mapping={};
- const roster=()=>{const root=document.querySelector('#roster');if(root){const a=[...root.querySelectorAll('.rchip')].map(x=>x.textContent.trim()).filter(Boolean);if(a.length)return a;}const el=document.querySelector('#studentNames, textarea[name="roster"]');return el&&'value'in el?el.value.split(/[\n,，]+/).map(x=>x.trim()).filter(Boolean):[]};
- const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let draft={};
- function render(){
-  const names=roster(); const boxes=document.getElementById('seatNumberBoxes'); const students=document.getElementById('seatNumberStudents');
-  boxes.innerHTML=Array.from({length:12},(_,i)=>{const n=String(i+1),name=draft[n]||'';return `<div data-seat="${n}" class="seat-drop" style="min-height:82px;border:2px dashed #b9aa8e;border-radius:12px;background:#fff;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px"><b style="font-size:22px">${n}번</b><span class="seat-assignee" style="font-size:13px;overflow-wrap:anywhere">${name?esc(name):'학생을 놓으세요'}</span><button type="button" data-clear-seat="${n}" style="font-size:11px;color:#8b4b38;${name?'':'display:none'}">비우기</button></div>`}).join('');
-  students.innerHTML=names.map(name=>{const used=Object.values(draft).includes(name);return `<div draggable="true" data-student="${esc(name)}" style="padding:10px;border:1px solid #d8cdbb;border-radius:9px;background:${used?'#eee9df':'white'};cursor:grab;opacity:${used?'.55':'1'}">${esc(name)}${used?' · 지정됨':''}</div>`}).join('')||'<p style="color:#8a8174">먼저 학급 설정에서 학생 명단을 입력해 주세요.</p>';
-  boxes.querySelectorAll('[data-seat]').forEach(box=>{box.addEventListener('dragover',e=>{e.preventDefault();box.style.background='#f4edda'});box.addEventListener('dragleave',()=>box.style.background='#fff');box.addEventListener('drop',e=>{e.preventDefault();box.style.background='#fff';const name=e.dataTransfer.getData('text/plain');if(!name)return;for(const k of Object.keys(draft))if(draft[k]===name)delete draft[k];draft[box.dataset.seat]=name;render()})});
-  students.querySelectorAll('[data-student]').forEach(el=>el.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',el.dataset.student)));
-  boxes.querySelectorAll('[data-clear-seat]').forEach(b=>b.addEventListener('click',()=>{delete draft[b.dataset.clearSeat];render()}));
- }
- function updateSummary(){const pairs=Object.entries(mapping).filter(([,v])=>v);summary.textContent=pairs.length?pairs.sort((a,b)=>+a[0]-+b[0]).map(([n,name])=>`${name} → ${n}`).join('　 ·　'):'아직 지정된 학생이 없어요.'}
- btn.addEventListener('click',()=>{draft={...mapping};render();modal.hidden=false;modal.style.display='flex';document.getElementById('seatNumberModalStatus').textContent=''});
- const close=()=>{modal.style.display='none';modal.hidden=true};
- document.getElementById('closeSeatNumberModal').addEventListener('click',close);
- modal.addEventListener('click',e=>{if(e.target===modal)close()});
- document.getElementById('clearSeatNumberMap').addEventListener('click',()=>{draft={};render()});
- document.getElementById('saveSeatNumberMap').addEventListener('click',()=>{const names=roster();const assigned=Object.values(draft);if(new Set(assigned).size!==assigned.length){document.getElementById('seatNumberModalStatus').textContent='같은 학생이 여러 번호에 지정되어 있어요.';return}if(assigned.some(n=>!names.includes(n))){document.getElementById('seatNumberModalStatus').textContent='현재 명단에 없는 학생이 포함되어 있어요.';return}mapping={...draft};updateSummary();document.getElementById('seatNumberModalStatus').textContent='저장했어요.';close()});
- updateSummary();
-})();
-</script>
-
-
-<script>
-(()=>{
- 'use strict';
- const params=new URLSearchParams(location.search);
  let allowed=params.get('account')==='laless';
  try{allowed=allowed||localStorage.getItem('odung_arcade_logged_in_user_v1')==='laless'}catch(e){}
  if(!allowed)return;
@@ -79,89 +42,77 @@
  const go=document.getElementById('goBtn');
  if(!setup||!select||!toggle||!go)return;
  setup.hidden=false;
- const tracks={
-  raccoon:'01_jungle(1).mp3',
-  planet:'02_space(1).mp3',
-  pirate:'03_sea(1).mp3'
- };
+ const tracks={raccoon:'01_jungle(1).mp3',planet:'02_space(1).mp3',pirate:'03_sea(1).mp3'};
  const audio=new Audio();
- audio.preload='auto';
- audio.loop=false;
- let playing=false, fadeTimer=0, armed=false;
+ audio.preload='auto'; audio.loop=false; audio.volume=0;
+ let playing=false,fadeTimer=0,armed=false;
  const setButton=()=>{toggle.textContent=playing?'노래 끄기':'노래 켜기';};
  function stop(){
-  clearInterval(fadeTimer); fadeTimer=0;
-  audio.pause(); audio.currentTime=0; audio.muted=false; audio.volume=1;
-  playing=false; armed=false; setButton();
+  clearInterval(fadeTimer);fadeTimer=0;audio.pause();audio.currentTime=0;
+  audio.volume=0;playing=false;armed=false;setButton();
  }
  function beginFadeIn(){
   if(!select.value||!tracks[select.value])return;
-  clearInterval(fadeTimer); fadeTimer=0;
-  // 클릭 순간부터 무음으로 재생해 브라우저의 자동재생 제한을 피하고,
-  // 자리 배치 완료 후 처음부터 소리를 서서히 올립니다.
+  clearInterval(fadeTimer);fadeTimer=0;
+  // 준비 재생이 실패했으면 완료 화면에서 다시 재생을 시도합니다.
+  const startFade=()=>{
+   audio.currentTime=0;audio.volume=0;
+   const started=Date.now(),duration=3000;
+   playing=true;setButton();
+   fadeTimer=setInterval(()=>{
+    const p=Math.min(1,(Date.now()-started)/duration);
+    audio.volume=p;
+    if(p>=1){clearInterval(fadeTimer);fadeTimer=0;}
+   },40);
+  };
   if(!armed){
-   audio.src=tracks[select.value];
-   audio.currentTime=0;
-   audio.muted=false;
-   audio.volume=1;
-   audio.play().then(()=>{playing=true;setButton();}).catch(()=>{playing=false;setButton();});
-   return;
-  }
-  audio.currentTime=0;
-  audio.muted=false;
-  audio.volume=0;
-  const started=Date.now(), duration=2500;
-  playing=true; setButton();
-  fadeTimer=setInterval(()=>{
-   const p=Math.min(1,(Date.now()-started)/duration);
-   audio.volume=p;
-   if(p>=1){clearInterval(fadeTimer);fadeTimer=0;}
-  },40);
+   audio.src=tracks[select.value];audio.load();
+   audio.volume=0;
+   const p=audio.play();
+   if(p&&p.then)p.then(()=>{armed=true;startFade();}).catch(()=>{playing=false;setButton();toggle.hidden=false;toggle.textContent='노래 켜기';});
+   else {armed=true;startFade();}
+  }else startFade();
  }
- // 교실 문 열기 버튼을 누른 시점에 선택 곡을 무음으로 미리 재생한다.
- // 실제 소리는 자리 배치 완료 이벤트 뒤에만 켠다.
+ // 클릭 제스처 안에서 음소거가 아닌 볼륨 0으로 미리 재생해,
+ // 완료 시 새 play() 호출 없이 음량만 올립니다.
  go.addEventListener('click',()=>{
   const key=select.value;
-  if(!key||!tracks[key]){stop();return;}
-  clearInterval(fadeTimer);fadeTimer=0;
-  audio.pause();
-  audio.src=tracks[key];
-  audio.currentTime=0;
-  audio.volume=0;
-  audio.muted=true;
+  stop();
+  if(!key||!tracks[key])return;
+  audio.src=tracks[key];audio.load();audio.volume=0;audio.muted=false;
   const p=audio.play();
-  if(p&&p.then){
-   p.then(()=>{armed=true;playing=true;setButton();})
-    .catch(()=>{armed=false;playing=false;setButton();});
-  }else{armed=true;playing=true;setButton();}
+  if(p&&p.then)p.then(()=>{armed=true;playing=true;setButton();}).catch(()=>{armed=false;playing=false;setButton();});
+  else {armed=true;playing=true;setButton();}
  },{capture:true});
  window.addEventListener('seatdraw:finished',()=>{
   toggle.hidden=false;
-  if(select.value)beginFadeIn();
-  else {stop();}
+  if(select.value)beginFadeIn();else stop();
  });
  toggle.addEventListener('click',()=>{
   if(playing){stop();return;}
   if(!select.value){select.focus();return;}
   if(audio.src&&armed){
-   audio.muted=false;audio.volume=1;
+   audio.volume=1;
    if(audio.paused)audio.play().catch(()=>{});
    playing=true;setButton();
   }else beginFadeIn();
  });
  select.addEventListener('change',()=>{
   if(armed){
-   audio.pause();audio.src=tracks[select.value]||'';
+   audio.pause();audio.src=tracks[select.value]||'';audio.load();
    if(select.value){
-    audio.currentTime=0;audio.muted=true;audio.volume=0;
-    audio.play().then(()=>{armed=true;}).catch(()=>{armed=false;});
+    audio.currentTime=0;audio.volume=0;
+    const p=audio.play();
+    if(p&&p.then)p.then(()=>{armed=true;}).catch(()=>{armed=false;});
    }else stop();
   }
  });
  audio.addEventListener('ended',()=>{playing=false;setButton();});
+ audio.addEventListener('error',()=>{playing=false;armed=false;setButton();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){audio.pause();playing=false;setButton();}});
  setButton();
 })();
 </script>
+
 
 </body>
