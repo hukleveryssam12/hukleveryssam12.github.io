@@ -44,65 +44,83 @@
  setup.hidden=false;
  const tracks={raccoon:'01_jungle(1).mp3',planet:'02_space(1).mp3',pirate:'03_sea(1).mp3'};
  const audio=new Audio();
- audio.preload='auto';audio.loop=false;audio.volume=0;
- let isPlaying=false, fadeTimer=0, startedForDraw=false, currentKey='';
+ audio.preload='auto'; audio.loop=false; audio.volume=0;
+ let currentKey='', isPlaying=false, fadeTimer=0, unlocked=false, drawStarted=false;
  const setButton=()=>{toggle.textContent=isPlaying?'노래 끄기':'노래 켜기';};
- const setTrack=()=>{
+ const clearFade=()=>{if(fadeTimer){clearInterval(fadeTimer);fadeTimer=0;}};
+ const loadTrack=()=>{
   const key=select.value;
-  if(!key||!tracks[key]){audio.pause();audio.removeAttribute('src');audio.load();currentKey='';return false;}
-  if(currentKey!==key){audio.pause();audio.src=new URL(tracks[key],document.baseURI).href;audio.load();currentKey=key;}
+  if(!key||!tracks[key])return false;
+  if(currentKey!==key){
+   audio.pause(); audio.src=new URL(tracks[key],document.baseURI).href;
+   audio.load(); currentKey=key;
+  }
   return true;
  };
- const stop=()=>{clearInterval(fadeTimer);fadeTimer=0;audio.pause();try{audio.currentTime=0}catch(e){}audio.volume=0;isPlaying=false;startedForDraw=false;setButton();};
- const fadeIn=()=>{
-  clearInterval(fadeTimer);fadeTimer=0;
-  if(!setTrack())return;
-  // 오디오가 이미 교실 문 열기 클릭에서 시작되었다면 재생을 다시 호출하지 않습니다.
-  if(audio.paused){
-   audio.play().then(()=>runFade()).catch(()=>{isPlaying=false;setButton();toggle.hidden=false;});
-  }else runFade();
+ const stop=()=>{
+  clearFade(); audio.pause();
+  try{audio.currentTime=0}catch(e){}
+  audio.volume=0; isPlaying=false; setButton();
  };
- const runFade=()=>{
-  audio.volume=0;isPlaying=true;setButton();
-  const started=Date.now(),duration=3000;
-  fadeTimer=setInterval(()=>{
-   const ratio=Math.min(1,(Date.now()-started)/duration);
-   audio.volume=ratio;
-   if(ratio>=1){clearInterval(fadeTimer);fadeTimer=0;}
-  },50);
+ // Call play directly in the user's click gesture to obtain the browser's media activation.
+ // Once playback is confirmed, pause and reset so the song does not run silently during the draw.
+ const unlockFromGesture=()=>{
+  if(!loadTrack())return;
+  drawStarted=true; clearFade(); audio.volume=0;
+  const p=audio.play();
+  if(p&&typeof p.then==='function'){
+   p.then(()=>{
+    unlocked=true;
+    audio.pause();
+    try{audio.currentTime=0}catch(e){}
+    audio.volume=0; isPlaying=false; setButton();
+   }).catch(()=>{unlocked=false; isPlaying=false; setButton();});
+  }else{
+   unlocked=true; audio.pause();
+   try{audio.currentTime=0}catch(e){}
+  }
  };
- const prepareAndPlay=()=>{
-  if(!setTrack())return;
-  clearInterval(fadeTimer);fadeTimer=0;
-  audio.volume=0;isPlaying=false;startedForDraw=true;setButton();
-  // 이 play()는 실제 버튼 클릭 핸들러 안에서 실행되어 브라우저 사용자 동작으로 인식됩니다.
-  const result=audio.play();
-  if(result&&typeof result.catch==='function')result.catch(()=>{isPlaying=false;setButton();});
+ const playAtFinish=()=>{
+  if(!loadTrack())return;
+  clearFade(); audio.volume=0;
+  try{audio.currentTime=0}catch(e){}
+  const p=audio.play();
+  if(p&&typeof p.then==='function'){
+   p.then(()=>{
+    isPlaying=true; setButton();
+    const began=performance.now(), duration=500;
+    fadeTimer=setInterval(()=>{
+     const ratio=Math.min(1,(performance.now()-began)/duration);
+     audio.volume=ratio;
+     if(ratio>=1)clearFade();
+    },20);
+   }).catch(()=>{isPlaying=false;setButton();});
+  }else{
+   isPlaying=true; setButton();
+   const began=performance.now(), duration=500;
+   fadeTimer=setInterval(()=>{const ratio=Math.min(1,(performance.now()-began)/duration);audio.volume=ratio;if(ratio>=1)clearFade();},20);
+  }
  };
- go.addEventListener('click',prepareAndPlay,{capture:true});
+ go.addEventListener('click',unlockFromGesture,{capture:true});
  const again=document.getElementById('againBtn');
- if(again)again.addEventListener('click',prepareAndPlay,{capture:true});
+ if(again)again.addEventListener('click',unlockFromGesture,{capture:true});
  window.addEventListener('seatdraw:finished',()=>{
   toggle.hidden=false;
-  if(select.value)fadeIn();else stop();
+  if(select.value)playAtFinish(); else stop();
  });
  toggle.addEventListener('click',()=>{
   if(isPlaying){stop();return;}
-  if(!setTrack()){select.focus();return;}
-  clearInterval(fadeTimer);fadeTimer=0;
-  audio.volume=1;
-  const result=audio.play();
-  if(result&&typeof result.then==='function')result.then(()=>{isPlaying=true;setButton();}).catch(()=>{isPlaying=false;setButton();});
+  if(!loadTrack())return;
+  clearFade(); audio.volume=1;
+  const p=audio.play();
+  if(p&&typeof p.then==='function')p.then(()=>{isPlaying=true;setButton();}).catch(()=>{isPlaying=false;setButton();});
   else{isPlaying=true;setButton();}
  });
- select.addEventListener('change',()=>{
-  stop();
-  if(select.value)setTrack();
- });
- audio.addEventListener('playing',()=>{if(startedForDraw)isPlaying=true;setButton();});
+ select.addEventListener('change',()=>{stop();currentKey='';if(select.value)loadTrack();});
+ audio.addEventListener('playing',()=>{if(drawStarted){/* status is finalized by play promise */}});
  audio.addEventListener('pause',()=>{if(!audio.ended){isPlaying=false;setButton();}});
  audio.addEventListener('ended',()=>{isPlaying=false;setButton();});
- audio.addEventListener('error',()=>{isPlaying=false;setButton();toggle.hidden=false;toggle.textContent='노래 켜기';});
+ audio.addEventListener('error',()=>{isPlaying=false;setButton();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!audio.paused){audio.pause();isPlaying=false;setButton();}});
  setButton();
 })();
