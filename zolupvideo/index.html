@@ -1308,6 +1308,16 @@
             channelProfileModal.classList.add('hidden');
         }
 
+        // ==================== 비밀번호 잠금 화면 시계 & 입력 ====================
+        function updateLockClock() {
+            const now = new Date();
+            const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+            lockDateEl.textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}`;
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            lockTimeEl.textContent = `${hh}:${mm}`;
+        }
+
         function renderPinBoxes() {
             pinBoxes.forEach((box, idx) => {
                 if (idx < enteredPin.length) {
@@ -2498,6 +2508,35 @@
 
         playerVolumeBar.addEventListener('input', (e) => applyPlayerVolume(e.target.value));
         playerMuteBtn.addEventListener('click', toggleMute);
+
+        playerQualityBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (playerQualityMenu.classList.contains('hidden')) {
+                renderQualityMenu();
+                playerQualityMenu.classList.remove('hidden');
+            } else {
+                closeQualityMenu();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!playerQualityWrap.contains(e.target)) {
+                closeQualityMenu();
+            }
+        });
+
+        playerFullscreenBtn.addEventListener('click', toggleFullscreen);
+
+        const handleFullscreenChange = () => {
+            const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (isFs) {
+                fullscreenIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4m0 5H4m5 0L3 3m12 6V4m0 5h5m-5 0l6-6M9 15v5m0-5H4m5 0l-6 6m12-6v5m0-5h5m-5 0l6 6"/>`;
+            } else {
+                fullscreenIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>`;
+            }
+        };
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
 
         addVideoForm.addEventListener('submit', async (e) => {
             e.preventDefault();
