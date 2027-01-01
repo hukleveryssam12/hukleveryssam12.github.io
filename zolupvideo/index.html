@@ -491,7 +491,7 @@
                     </div>
 
                     <!-- 일시정지 / 종료 / 로딩 시 유튜브 기본 UI(제목·로고·공유·다시보기)를 가려주는 자체 오버레이 -->
-                    <div id="playerStateOverlay" class="hidden absolute inset-0 z-[15] bg-black/85 backdrop-blur-md flex flex-col items-center justify-center gap-3 cursor-pointer transition-opacity duration-200">
+                    <div id="playerStateOverlay" class="hidden absolute inset-0 z-[15] bg-[#121214] flex flex-col items-center justify-center gap-3 cursor-pointer transition-opacity duration-150">
                         <img id="playerOverlayThumb" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none">
                         <div class="relative z-10 flex flex-col items-center gap-3 text-center px-4">
                             <button type="button" id="playerOverlayActionBtn" class="retro-box retro-interactive bg-box-vivid text-ink w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center cursor-pointer">
@@ -609,6 +609,29 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- 업로더(채널) 프로필 사진, 채널 이름 & 프로필 보기 버튼 -->
+                    <div id="modalChannelBar" class="retro-box-sm bg-cream px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div id="modalChannelAvatarWrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border-[2.5px] border-ink bg-box-yellow overflow-hidden shrink-0 flex items-center justify-center font-black text-base text-ink">
+                                <img id="modalChannelAvatarImg" src="" alt="채널 프로필" class="hidden w-full h-full object-cover">
+                                <span id="modalChannelAvatarInitial">채</span>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span id="modalChannelName" class="text-sm sm:text-base font-black text-ink truncate">업로더</span>
+                                </div>
+                                <p id="modalChannelSub" class="text-[11px] sm:text-xs font-bold text-neutral-500 truncate">업로드한 영상 1개</p>
+                            </div>
+                        </div>
+                        <button type="button" id="openChannelProfileBtn" class="retro-box-sm retro-interactive bg-box-yellow px-3 py-1.5 text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            <span>프로필 보기</span>
+                        </button>
+                    </div>
+
                     <p id="modalVideoDesc" class="text-sm sm:text-base font-bold text-neutral-700 leading-relaxed whitespace-pre-line bg-cream p-3.5 rounded-xl border-2 border-ink/20">
                         영상 설명
                     </p>
@@ -666,6 +689,23 @@
                 <div>
                     <label class="block text-sm font-extrabold mb-1">영상 링크 (YouTube 또는 MP4 URL) *</label>
                     <input type="url" id="inputUrl" required placeholder="https://www.youtube.com/watch?v=..." class="w-full retro-box-sm px-3 py-2 text-sm font-bold focus:outline-none focus:bg-box-yellow-soft/40">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-extrabold mb-1">채널 이름 (선택)</label>
+                        <input type="text" id="inputChannelName" maxlength="24" placeholder="비워두면 유튜브 채널명 자동 입력" class="w-full retro-box-sm px-3 py-2 text-sm font-bold focus:outline-none focus:bg-box-yellow-soft/40">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-extrabold mb-1">채널 프사 (선택)</label>
+                        <div class="flex items-center gap-2">
+                            <label for="inputChannelAvatarFile" class="retro-box-sm retro-interactive bg-box-peach px-3 py-2 text-xs font-black cursor-pointer shrink-0">
+                                프사 선택
+                            </label>
+                            <input type="file" id="inputChannelAvatarFile" accept="image/*" class="hidden">
+                            <span id="channelAvatarFileName" class="text-xs font-bold text-neutral-500 truncate flex-1">기본 아바타</span>
+                            <button type="button" id="clearChannelAvatarBtn" class="hidden text-xs font-black text-red-600 hover:underline cursor-pointer shrink-0">삭제</button>
+                        </div>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-sm font-extrabold mb-1">썸네일 이미지 파일 (선택 - 비워두면 유튜브 자동 생성)</label>
@@ -791,6 +831,74 @@
         </div>
     </div>
 
+    <!-- ==================== 모달 6: 채널 프로필 보기 모달 ==================== -->
+    <div id="channelProfileModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs">
+        <div class="retro-box bg-box-white w-full max-w-lg max-h-[88vh] flex flex-col modal-pop overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-3 border-b-[3px] border-ink bg-box-yellow shrink-0">
+                <h2 class="text-lg sm:text-xl font-black">채널 프로필</h2>
+                <button id="closeChannelProfileModalBtn" class="retro-box-sm retro-interactive bg-box-white p-1.5 cursor-pointer" aria-label="닫기">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- 상단 프로필 카드 -->
+                <div class="retro-box-sm bg-cream p-4 flex flex-col sm:flex-row items-center gap-4">
+                    <div class="relative group shrink-0">
+                        <div class="w-20 h-20 rounded-full border-[3px] border-ink bg-box-vivid overflow-hidden flex items-center justify-center text-3xl font-black text-ink">
+                            <img id="profileModalAvatarImg" src="" alt="채널 프로필 사진" class="hidden w-full h-full object-cover">
+                            <span id="profileModalAvatarInitial">채</span>
+                        </div>
+                        <label for="profileEditAvatarInput" title="프로필 사진 변경" class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full border-2 border-ink bg-box-white hover:bg-box-yellow flex items-center justify-center cursor-pointer shadow-sm">
+                            <svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </label>
+                        <input type="file" id="profileEditAvatarInput" accept="image/*" class="hidden">
+                    </div>
+
+                    <div class="flex-1 text-center sm:text-left min-w-0 w-full">
+                        <h3 id="profileModalName" class="text-xl font-black text-ink truncate">채널 이름</h3>
+                        <p id="profileModalStats" class="text-xs font-extrabold text-neutral-500 mt-0.5">업로드한 영상 0개</p>
+                        <p id="profileModalBio" class="text-xs sm:text-sm font-bold text-neutral-700 mt-2 break-words">등록된 채널 소개가 없습니다.</p>
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-3">
+                            <a id="profileModalYtLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden retro-box-sm retro-interactive bg-red-100 text-red-700 px-3 py-1 text-xs font-black inline-flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                                <span>유튜브 채널 이동</span>
+                            </a>
+                            <button type="button" id="toggleEditBioBtn" class="retro-box-sm retro-interactive bg-box-white px-3 py-1 text-xs font-black cursor-pointer">
+                                소개 편집
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 채널 소개 편집 영역 -->
+                <form id="profileBioForm" class="hidden retro-box-sm bg-box-yellow-soft/40 p-3 space-y-2">
+                    <label class="block text-xs font-black text-ink">채널 한 줄 소개</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="profileBioInput" maxlength="60" placeholder="채널을 소개하는 문구를 적어주세요." class="flex-1 retro-box-sm bg-white px-3 py-1.5 text-xs sm:text-sm font-bold focus:outline-none">
+                        <button type="submit" class="retro-box-sm retro-interactive bg-ink text-white px-3.5 py-1.5 text-xs font-black cursor-pointer shrink-0">저장</button>
+                    </div>
+                </form>
+
+                <!-- 이 채널이 올린 영상 목록 -->
+                <div>
+                    <h4 class="text-sm font-black text-ink mb-2 flex items-center gap-1.5">
+                        <span>이 채널이 올린 영상</span>
+                        <span id="profileVideoCountBadge" class="retro-box-sm bg-box-mint px-2 py-0.5 text-[11px] font-black">0</span>
+                    </h4>
+                    <div id="profileVideoList" class="space-y-2">
+                        <!-- JS로 렌더링 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== 토스트 메시지 박스 (alert 대체) ==================== -->
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] retro-box-sm bg-ink text-white px-5 py-2.5 text-sm font-extrabold whitespace-nowrap">
         메시지
@@ -804,11 +912,13 @@
         const STORAGE_BOOKMARKS_KEY = 'grad_archive_bookmarks_v2';
         const STORAGE_NICKNAME_KEY = 'grad_archive_device_nickname_v1';
         const STORAGE_VISIT_LOGS_KEY = 'grad_archive_visit_logs_v1';
+        const STORAGE_CHANNELS_KEY = 'grad_archive_channels_v1';
 
         let customVideos = [];
         let customCategories = [];
         let bookmarks = [];
         let visitLogs = [];
+        let channelProfiles = {}; // { [channelName]: { avatar, bio, url } }
         let savedNickname = '';
         let enteredPin = '';
         let isUnlocked = false;
@@ -820,8 +930,8 @@
         let selectedCategoryColor = 'bg-box-yellow';
         let activeVideoId = null;
         let selectedThumbDataUrl = '';
-
-        // 커스텀 플레이어 상태
+        let selectedChannelAvatarDataUrl = '';
+        let activeProfileChannelName = '';
         let ytPlayer = null;
         let html5VideoEl = null;
         let playerProgressTimer = null;
@@ -907,6 +1017,11 @@
         const modalBookmarkBtn = document.getElementById('modalBookmarkBtn');
         const modalCopyLinkBtn = document.getElementById('modalCopyLinkBtn');
         const modalDeleteVideoBtn = document.getElementById('modalDeleteVideoBtn');
+        const modalChannelAvatarImg = document.getElementById('modalChannelAvatarImg');
+        const modalChannelAvatarInitial = document.getElementById('modalChannelAvatarInitial');
+        const modalChannelName = document.getElementById('modalChannelName');
+        const modalChannelSub = document.getElementById('modalChannelSub');
+        const openChannelProfileBtn = document.getElementById('openChannelProfileBtn');
 
         // 영상 추가 모달
         const openAddModalBtn = document.getElementById('openAddModalBtn');
@@ -915,6 +1030,10 @@
         const cancelAddModalBtn = document.getElementById('cancelAddModalBtn');
         const addVideoForm = document.getElementById('addVideoForm');
         const inputCategory = document.getElementById('inputCategory');
+        const inputChannelName = document.getElementById('inputChannelName');
+        const inputChannelAvatarFile = document.getElementById('inputChannelAvatarFile');
+        const channelAvatarFileName = document.getElementById('channelAvatarFileName');
+        const clearChannelAvatarBtn = document.getElementById('clearChannelAvatarBtn');
         const inputThumbFile = document.getElementById('inputThumbFile');
         const thumbFileName = document.getElementById('thumbFileName');
         const thumbPreviewWrap = document.getElementById('thumbPreviewWrap');
@@ -943,6 +1062,22 @@
         const visitLogListEl = document.getElementById('visitLogList');
         const visitLogTotalBadge = document.getElementById('visitLogTotalBadge');
         const currentDeviceNicknameEl = document.getElementById('currentDeviceNickname');
+
+        // 채널 프로필 모달
+        const channelProfileModal = document.getElementById('channelProfileModal');
+        const closeChannelProfileModalBtn = document.getElementById('closeChannelProfileModalBtn');
+        const profileModalAvatarImg = document.getElementById('profileModalAvatarImg');
+        const profileModalAvatarInitial = document.getElementById('profileModalAvatarInitial');
+        const profileEditAvatarInput = document.getElementById('profileEditAvatarInput');
+        const profileModalName = document.getElementById('profileModalName');
+        const profileModalStats = document.getElementById('profileModalStats');
+        const profileModalBio = document.getElementById('profileModalBio');
+        const profileModalYtLink = document.getElementById('profileModalYtLink');
+        const toggleEditBioBtn = document.getElementById('toggleEditBioBtn');
+        const profileBioForm = document.getElementById('profileBioForm');
+        const profileBioInput = document.getElementById('profileBioInput');
+        const profileVideoCountBadge = document.getElementById('profileVideoCountBadge');
+        const profileVideoList = document.getElementById('profileVideoList');
 
         // 토스트
         const toastEl = document.getElementById('toast');
@@ -998,6 +1133,8 @@
                 if (n) savedNickname = n;
                 const l = localStorage.getItem(STORAGE_VISIT_LOGS_KEY);
                 if (l) visitLogs = JSON.parse(l);
+                const ch = localStorage.getItem(STORAGE_CHANNELS_KEY);
+                if (ch) channelProfiles = JSON.parse(ch);
             } catch (e) {
                 console.error('Storage load error:', e);
             }
@@ -1019,13 +1156,156 @@
         function saveVisitLogs() {
             try { localStorage.setItem(STORAGE_VISIT_LOGS_KEY, JSON.stringify(visitLogs)); } catch (e) {}
         }
+        function saveChannelProfiles() {
+            try { localStorage.setItem(STORAGE_CHANNELS_KEY, JSON.stringify(channelProfiles)); } catch (e) {}
+        }
 
-        // ==================== 잠금 화면 & 방문 기록 로직 ====================
-        function updateLockClock() {
-            const now = new Date();
-            const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
-            lockDateEl.textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}`;
-            lockTimeEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        // ==================== 채널 정보 & 프로필 관리 ====================
+        function getVideoChannelName(video) {
+            return (video && video.channelName) ? video.channelName : (savedNickname || '졸업 아카이브');
+        }
+
+        function getChannelProfileData(name, fallbackVideo) {
+            const stored = channelProfiles[name] || {};
+            return {
+                name,
+                avatar: stored.avatar || (fallbackVideo && fallbackVideo.channelAvatar) || '',
+                bio: stored.bio || '',
+                url: stored.url || (fallbackVideo && fallbackVideo.channelUrl) || ''
+            };
+        }
+
+        async function fetchYouTubeChannelInfo(url) {
+            const ytId = extractYouTubeId(url);
+            if (!ytId) return null;
+            const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+            const endpoints = [
+                `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`,
+                `https://noembed.com/embed?url=${encodeURIComponent(watchUrl)}`
+            ];
+            for (const ep of endpoints) {
+                try {
+                    const res = await fetch(ep);
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    if (data && data.author_name) {
+                        return {
+                            channelName: data.author_name,
+                            channelUrl: data.author_url || ''
+                        };
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function resizeImageFile(file, maxSize, callback) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    callback(canvas.toDataURL('image/jpeg', 0.82));
+                };
+                img.onerror = () => callback(null);
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderModalChannelBar(video) {
+            const chName = getVideoChannelName(video);
+            const profile = getChannelProfileData(chName, video);
+            const uploadCount = customVideos.filter(v => getVideoChannelName(v) === chName).length;
+
+            modalChannelName.textContent = chName;
+            modalChannelSub.textContent = `업로드한 영상 ${uploadCount}개`;
+
+            if (profile.avatar) {
+                modalChannelAvatarImg.src = profile.avatar;
+                modalChannelAvatarImg.classList.remove('hidden');
+                modalChannelAvatarInitial.classList.add('hidden');
+            } else {
+                modalChannelAvatarImg.src = '';
+                modalChannelAvatarImg.classList.add('hidden');
+                modalChannelAvatarInitial.textContent = chName.trim().charAt(0) || '채';
+                modalChannelAvatarInitial.classList.remove('hidden');
+            }
+        }
+
+        function openChannelProfileModal(channelName, fallbackVideo) {
+            activeProfileChannelName = channelName;
+            const profile = getChannelProfileData(channelName, fallbackVideo);
+            const channelVideos = customVideos.filter(v => getVideoChannelName(v) === channelName);
+
+            profileModalName.textContent = channelName;
+            profileModalStats.textContent = `업로드한 영상 ${channelVideos.length}개`;
+            profileModalBio.textContent = profile.bio || '등록된 채널 소개가 없습니다.';
+            profileBioInput.value = profile.bio || '';
+            profileBioForm.classList.add('hidden');
+
+            if (profile.avatar) {
+                profileModalAvatarImg.src = profile.avatar;
+                profileModalAvatarImg.classList.remove('hidden');
+                profileModalAvatarInitial.classList.add('hidden');
+            } else {
+                profileModalAvatarImg.src = '';
+                profileModalAvatarImg.classList.add('hidden');
+                profileModalAvatarInitial.textContent = channelName.trim().charAt(0) || '채';
+                profileModalAvatarInitial.classList.remove('hidden');
+            }
+
+            if (profile.url) {
+                profileModalYtLink.href = profile.url;
+                profileModalYtLink.classList.remove('hidden');
+            } else {
+                profileModalYtLink.classList.add('hidden');
+            }
+
+            profileVideoCountBadge.textContent = channelVideos.length;
+            if (channelVideos.length === 0) {
+                profileVideoList.innerHTML = `<div class="text-center py-6 text-xs font-bold text-neutral-500">아직 등록된 영상이 없습니다.</div>`;
+            } else {
+                profileVideoList.innerHTML = channelVideos.map(v => {
+                    const thumbUrl = v.thumb || `https://placehold.co/320x180/FFD866/18181B?text=VIDEO`;
+                    const isCurrent = v.id === activeVideoId;
+                    return `
+                        <button type="button" data-profile-vid="${v.id}" class="profile-vid-item w-full text-left retro-box-sm retro-interactive ${isCurrent ? 'bg-box-yellow-soft/60' : 'bg-box-white'} p-2 flex items-center gap-3 cursor-pointer">
+                            <div class="w-24 aspect-video rounded-lg border-2 border-ink overflow-hidden bg-black shrink-0">
+                                <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(v.title)}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5 mb-0.5">
+                                    <span class="text-[10px] font-black px-1.5 py-0.5 rounded border border-ink ${getCategoryColor(v.category)}">${escapeHtml(v.category)}</span>
+                                    <span class="text-[11px] font-bold text-neutral-500">${escapeHtml(v.date)}</span>
+                                </div>
+                                <div class="text-xs sm:text-sm font-black text-ink truncate">${escapeHtml(v.title)}</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+
+                profileVideoList.querySelectorAll('.profile-vid-item').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const vid = btn.dataset.profileVid;
+                        closeChannelProfileModal();
+                        if (vid !== activeVideoId) {
+                            openVideoModal(vid);
+                        }
+                    });
+                });
+            }
+
+            channelProfileModal.classList.remove('hidden');
+        }
+
+        function closeChannelProfileModal() {
+            channelProfileModal.classList.add('hidden');
         }
 
         function renderPinBoxes() {
@@ -1663,15 +1943,34 @@
         function startPlayerProgressLoop() {
             clearInterval(playerProgressTimer);
             playerProgressTimer = setInterval(() => {
-                if (isSeekDragging) return;
                 const cur = getPlayerTime();
                 const dur = getPlayerDuration();
+
+                // 유튜브 종료 직전/종료/일시정지 상태를 실시간 감지해 유튜브 기본 다시보기 화면을 원천 차단
+                if (ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+                    const st = ytPlayer.getPlayerState();
+                    if (st === 0 || (dur > 1 && cur >= dur - 0.3 && isPlayerPlaying)) {
+                        if (st === 1) {
+                            try { ytPlayer.pauseVideo(); } catch (e) {}
+                        }
+                        if (!isPlayerEnded) {
+                            isPlayerEnded = true;
+                            updatePlayPauseIcon(false);
+                            setPlayerStateOverlay('ended');
+                        }
+                    } else if (st === 2 && !isPlayerEnded && playerStateOverlay.classList.contains('hidden')) {
+                        updatePlayPauseIcon(false);
+                        setPlayerStateOverlay('paused');
+                    }
+                }
+
+                if (isSeekDragging) return;
                 playerCurrentTimeEl.textContent = formatTime(cur);
                 playerDurationTimeEl.textContent = formatTime(dur);
                 if (dur > 0) {
-                    playerSeekBar.value = (cur / dur) * 100;
+                    playerSeekBar.value = Math.min(100, (cur / dur) * 100);
                 }
-            }, 250);
+            }, 150);
         }
 
         function destroyCustomPlayer() {
@@ -1703,7 +2002,14 @@
         }
 
         function mountYouTubePlayer(ytId) {
-            modalPlayerContainer.innerHTML = `<div id="ytPlayerTarget" class="w-full h-full"></div>`;
+            // 16:9 영상은 잘림 없이 정중앙에 그대로 두고, 유튜브 상단 제목·하단 로고/공유 버튼만 프레임 밖으로 완전히 숨김
+            modalPlayerContainer.innerHTML = `
+                <div class="relative w-full max-h-full aspect-video overflow-hidden bg-black">
+                    <div class="absolute left-0 w-full pointer-events-none" style="top: -100%; height: 300%;">
+                        <div id="ytPlayerTarget" class="w-full h-full"></div>
+                    </div>
+                </div>
+            `;
             setPlayerStateOverlay('loading');
             const createPlayer = () => {
                 ytPlayer = new YT.Player('ytPlayerTarget', {
@@ -1774,6 +2080,26 @@
             modalVideoDuration.textContent = video.duration || '시간 미지정';
             modalVideoDesc.textContent = video.desc || '등록된 설명이 없습니다.';
             updateModalBookmarkUI(videoId);
+            renderModalChannelBar(video);
+
+            // 기존에 채널명이 저장되지 않은 유튜브 영상이라면 자동으로 채널명/채널 URL을 불러와 저장
+            if (!video.channelName && extractYouTubeId(video.url)) {
+                fetchYouTubeChannelInfo(video.url).then(info => {
+                    if (!info) return;
+                    video.channelName = info.channelName;
+                    video.channelUrl = info.channelUrl;
+                    if (!channelProfiles[info.channelName]) {
+                        channelProfiles[info.channelName] = { avatar: '', bio: '', url: info.channelUrl };
+                    } else if (info.channelUrl && !channelProfiles[info.channelName].url) {
+                        channelProfiles[info.channelName].url = info.channelUrl;
+                    }
+                    saveVideos();
+                    saveChannelProfiles();
+                    if (activeVideoId === video.id) {
+                        renderModalChannelBar(video);
+                    }
+                });
+            }
 
             playerVolumeBar.value = isMuted ? 0 : currentVolume;
             updateVolumeIcon(isMuted, currentVolume);
@@ -1835,9 +2161,17 @@
             clearThumbBtn.classList.add('hidden');
         }
 
+        function resetChannelAvatarSelection() {
+            selectedChannelAvatarDataUrl = '';
+            inputChannelAvatarFile.value = '';
+            channelAvatarFileName.textContent = '기본 아바타';
+            clearChannelAvatarBtn.classList.add('hidden');
+        }
+
         function openAddModal() {
             addVideoForm.reset();
             resetThumbSelection();
+            resetChannelAvatarSelection();
             uploadLoadingOverlay.classList.add('hidden');
             isUploadingVideo = false;
             renderCategorySelect();
@@ -1921,6 +2255,10 @@
                 return;
             }
             if (e.key === 'Escape') {
+                if (!channelProfileModal.classList.contains('hidden')) {
+                    closeChannelProfileModal();
+                    return;
+                }
                 if (!videoModal.classList.contains('hidden')) closeVideoModal();
                 if (!addModal.classList.contains('hidden')) closeAddModal();
                 if (!addCategoryModal.classList.contains('hidden')) closeAddCategoryModal();
@@ -2008,6 +2346,93 @@
         clearThumbBtn.addEventListener('click', resetThumbSelection);
         thumbPreviewWrap.addEventListener('click', resetThumbSelection);
 
+        // 새 영상 등록 시 채널 프로필 사진 선택
+        inputChannelAvatarFile.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) {
+                resetChannelAvatarSelection();
+                return;
+            }
+            if (!file.type.startsWith('image/')) {
+                showToast('이미지 파일만 선택할 수 있습니다.');
+                resetChannelAvatarSelection();
+                return;
+            }
+            resizeImageFile(file, 200, (dataUrl) => {
+                if (!dataUrl) {
+                    showToast('이미지를 불러오는 데 실패했습니다.');
+                    resetChannelAvatarSelection();
+                    return;
+                }
+                selectedChannelAvatarDataUrl = dataUrl;
+                channelAvatarFileName.textContent = file.name;
+                clearChannelAvatarBtn.classList.remove('hidden');
+            });
+        });
+        clearChannelAvatarBtn.addEventListener('click', resetChannelAvatarSelection);
+
+        // 영상 상세 모달 -> 프로필 보기 버튼 및 프로필 모달 이벤트
+        openChannelProfileBtn.addEventListener('click', () => {
+            const video = customVideos.find(v => v.id === activeVideoId);
+            if (!video) return;
+            openChannelProfileModal(getVideoChannelName(video), video);
+        });
+
+        closeChannelProfileModalBtn.addEventListener('click', closeChannelProfileModal);
+        channelProfileModal.addEventListener('click', (e) => {
+            if (e.target === channelProfileModal) closeChannelProfileModal();
+        });
+
+        toggleEditBioBtn.addEventListener('click', () => {
+            profileBioForm.classList.toggle('hidden');
+            if (!profileBioForm.classList.contains('hidden')) {
+                profileBioInput.focus();
+            }
+        });
+
+        profileBioForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!activeProfileChannelName) return;
+            const bio = profileBioInput.value.trim();
+            if (!channelProfiles[activeProfileChannelName]) {
+                channelProfiles[activeProfileChannelName] = { avatar: '', bio: '', url: '' };
+            }
+            channelProfiles[activeProfileChannelName].bio = bio;
+            saveChannelProfiles();
+            profileModalBio.textContent = bio || '등록된 채널 소개가 없습니다.';
+            profileBioForm.classList.add('hidden');
+            showToast('채널 소개가 저장되었습니다!');
+        });
+
+        profileEditAvatarInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file || !activeProfileChannelName) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('이미지 파일만 선택할 수 있습니다.');
+                return;
+            }
+            resizeImageFile(file, 200, (dataUrl) => {
+                if (!dataUrl) {
+                    showToast('이미지를 불러오는 데 실패했습니다.');
+                    return;
+                }
+                if (!channelProfiles[activeProfileChannelName]) {
+                    channelProfiles[activeProfileChannelName] = { avatar: '', bio: '', url: '' };
+                }
+                channelProfiles[activeProfileChannelName].avatar = dataUrl;
+                saveChannelProfiles();
+
+                profileModalAvatarImg.src = dataUrl;
+                profileModalAvatarImg.classList.remove('hidden');
+                profileModalAvatarInitial.classList.add('hidden');
+
+                const curVideo = customVideos.find(v => v.id === activeVideoId);
+                if (curVideo) renderModalChannelBar(curVideo);
+                showToast('채널 프로필 사진이 변경되었습니다!');
+            });
+            e.target.value = '';
+        });
+
         // 커스텀 플레이어 버튼 및 슬라이더 이벤트
         // 마우스 커서 진입/이동/이탈에 따른 재생바 자동 표시·숨김 애니메이션
         modalPlayerWrapper.addEventListener('mouseenter', () => {
@@ -2074,33 +2499,7 @@
         playerVolumeBar.addEventListener('input', (e) => applyPlayerVolume(e.target.value));
         playerMuteBtn.addEventListener('click', toggleMute);
 
-        playerQualityBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isHidden = playerQualityMenu.classList.contains('hidden');
-            if (isHidden) {
-                renderQualityMenu();
-                playerQualityMenu.classList.remove('hidden');
-            } else {
-                closeQualityMenu();
-            }
-        });
-
-        document.addEventListener('click', (e) => {
-            if (!playerQualityWrap.contains(e.target)) {
-                closeQualityMenu();
-            }
-        });
-
-        playerFullscreenBtn.addEventListener('click', toggleFullscreen);
-
-        document.addEventListener('fullscreenchange', () => {
-            const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-            fullscreenIcon.innerHTML = isFs
-                ? `<path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/>`
-                : `<path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>`;
-        });
-
-        addVideoForm.addEventListener('submit', (e) => {
+        addVideoForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (isUploadingVideo) return;
 
@@ -2110,6 +2509,9 @@
             const url = document.getElementById('inputUrl').value.trim();
             let thumb = selectedThumbDataUrl;
             const desc = document.getElementById('inputDesc').value.trim();
+            let channelName = inputChannelName.value.trim();
+            const channelAvatar = selectedChannelAvatarDataUrl;
+            let channelUrl = '';
 
             if (!title || !url) return;
 
@@ -2118,11 +2520,31 @@
                 thumb = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
             }
 
+            // 유튜브 링크이고 채널 이름을 비워두었다면 유튜브 채널 정보 자동 조회
+            if (ytId) {
+                const ytInfo = await fetchYouTubeChannelInfo(url);
+                if (ytInfo) {
+                    if (!channelName) channelName = ytInfo.channelName;
+                    channelUrl = ytInfo.channelUrl || '';
+                }
+            }
+            if (!channelName) {
+                channelName = savedNickname || '졸업 아카이브';
+            }
+
             const now = new Date();
             const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
 
             // 0~100% 로딩 애니메이션 후 영상 등록 완료
             runUploadProgressAnimation(() => {
+                if (!channelProfiles[channelName]) {
+                    channelProfiles[channelName] = { avatar: channelAvatar, bio: '', url: channelUrl };
+                } else {
+                    if (channelAvatar) channelProfiles[channelName].avatar = channelAvatar;
+                    if (channelUrl && !channelProfiles[channelName].url) channelProfiles[channelName].url = channelUrl;
+                }
+                saveChannelProfiles();
+
                 customVideos.unshift({
                     id: 'vid_' + Date.now(),
                     title,
@@ -2131,7 +2553,10 @@
                     url,
                     thumb,
                     desc,
-                    date: dateStr
+                    date: dateStr,
+                    channelName,
+                    channelAvatar,
+                    channelUrl
                 });
                 saveVideos();
                 closeAddModal();
