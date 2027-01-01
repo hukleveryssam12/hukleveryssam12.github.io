@@ -2012,10 +2012,11 @@
         }
 
         function mountYouTubePlayer(ytId) {
-            // 16:9 영상은 잘림 없이 정중앙에 그대로 두고, 유튜브 상단 제목·하단 로고/공유 버튼만 프레임 밖으로 완전히 숨김
+            // iframe이 세로형(height > width)이 되면 유튜브가 모바일용 중앙 일시정지(||) 버튼을 띄우므로,
+            // 항상 가로형(width > height) 비율을 유지하는 선(height: 156%, top: -28%)에서 상·하단 유튜브 UI만 프레임 밖으로 숨김
             modalPlayerContainer.innerHTML = `
                 <div class="relative w-full max-h-full aspect-video overflow-hidden bg-black">
-                    <div class="absolute left-0 w-full pointer-events-none" style="top: -100%; height: 300%;">
+                    <div class="absolute left-0 w-full pointer-events-none" style="top: -28%; height: 156%;">
                         <div id="ytPlayerTarget" class="w-full h-full"></div>
                     </div>
                 </div>
