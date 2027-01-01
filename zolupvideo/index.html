@@ -490,6 +490,21 @@
                         <!-- JS로 플레이어 삽입 -->
                     </div>
 
+                    <!-- 일시정지 / 종료 / 로딩 시 유튜브 기본 UI(제목·로고·공유·다시보기)를 가려주는 자체 오버레이 -->
+                    <div id="playerStateOverlay" class="hidden absolute inset-0 z-[15] bg-black/85 backdrop-blur-md flex flex-col items-center justify-center gap-3 cursor-pointer transition-opacity duration-200">
+                        <img id="playerOverlayThumb" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none">
+                        <div class="relative z-10 flex flex-col items-center gap-3 text-center px-4">
+                            <button type="button" id="playerOverlayActionBtn" class="retro-box retro-interactive bg-box-vivid text-ink w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center cursor-pointer">
+                                <svg id="playerOverlayIcon" class="w-8 h-8 sm:w-10 sm:h-10 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </button>
+                            <span id="playerOverlayLabel" class="retro-box-sm bg-box-white text-ink px-4 py-1 text-xs sm:text-sm font-black">
+                                영상 재생하기
+                            </span>
+                        </div>
+                    </div>
+
                     <!-- 영상 클릭 시 재생/일시정지 토글용 투명 오버레이 (유튜브 기본 UI 클릭 방지) -->
                     <div id="playerClickOverlay" class="absolute inset-0 z-10 cursor-pointer flex items-center justify-center">
                         <div id="playerCenterBadge" class="opacity-0 scale-90 transition-all duration-200 pointer-events-none w-16 h-16 rounded-full bg-black/65 border-2 border-white/80 text-white flex items-center justify-center">
@@ -818,6 +833,8 @@
         let controlsHideTimer = null;
         let cursorEnterTime = 0;
         let isUploadingVideo = false;
+        let isPlayerEnded = false;
+        let activeVideoThumbUrl = '';
         const QUALITY_LABELS = {
             hd2160: '2160p',
             hd1440: '1440p',
@@ -859,6 +876,11 @@
         const modalVideoTitle = document.getElementById('modalVideoTitle');
         const modalPlayerWrapper = document.getElementById('modalPlayerWrapper');
         const modalPlayerContainer = document.getElementById('modalPlayerContainer');
+        const playerStateOverlay = document.getElementById('playerStateOverlay');
+        const playerOverlayThumb = document.getElementById('playerOverlayThumb');
+        const playerOverlayActionBtn = document.getElementById('playerOverlayActionBtn');
+        const playerOverlayIcon = document.getElementById('playerOverlayIcon');
+        const playerOverlayLabel = document.getElementById('playerOverlayLabel');
         const customPlayerControls = document.getElementById('customPlayerControls');
         const playerClickOverlay = document.getElementById('playerClickOverlay');
         const playerCenterBadge = document.getElementById('playerCenterBadge');
@@ -1398,6 +1420,38 @@
             }
         }
 
+        function setPlayerStateOverlay(mode) {
+            // mode: 'hidden' | 'loading' | 'paused' | 'ended'
+            if (mode === 'hidden') {
+                playerStateOverlay.classList.add('hidden');
+                return;
+            }
+
+            if (activeVideoThumbUrl) {
+                playerOverlayThumb.src = activeVideoThumbUrl;
+                playerOverlayThumb.classList.remove('hidden');
+            } else {
+                playerOverlayThumb.classList.add('hidden');
+            }
+
+            if (mode === 'ended') {
+                playerOverlayIcon.classList.remove('ml-1');
+                playerOverlayIcon.innerHTML = `<path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>`;
+                playerOverlayLabel.textContent = '다시 보기';
+            } else if (mode === 'paused') {
+                playerOverlayIcon.classList.add('ml-1');
+                playerOverlayIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
+                playerOverlayLabel.textContent = '계속 재생';
+            } else {
+                playerOverlayIcon.classList.add('ml-1');
+                playerOverlayIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
+                playerOverlayLabel.textContent = '영상 불러오는 중...';
+            }
+
+            playerStateOverlay.classList.remove('hidden');
+            showPlayerControls();
+        }
+
         function flashCenterBadge(playing) {
             centerBadgeIcon.innerHTML = playing
                 ? `<path d="M8 5v14l11-7z"/>`
@@ -1453,21 +1507,31 @@
                 if (state === 1) {
                     ytPlayer.pauseVideo();
                     updatePlayPauseIcon(false);
-                    flashCenterBadge(false);
+                    setPlayerStateOverlay('paused');
                 } else {
+                    if (isPlayerEnded || state === 0) {
+                        ytPlayer.seekTo(0, true);
+                        isPlayerEnded = false;
+                    }
                     ytPlayer.playVideo();
                     updatePlayPauseIcon(true);
+                    setPlayerStateOverlay('hidden');
                     flashCenterBadge(true);
                 }
             } else if (html5VideoEl) {
                 if (html5VideoEl.paused) {
+                    if (isPlayerEnded || html5VideoEl.ended) {
+                        html5VideoEl.currentTime = 0;
+                        isPlayerEnded = false;
+                    }
                     html5VideoEl.play();
                     updatePlayPauseIcon(true);
+                    setPlayerStateOverlay('hidden');
                     flashCenterBadge(true);
                 } else {
                     html5VideoEl.pause();
                     updatePlayPauseIcon(false);
-                    flashCenterBadge(false);
+                    setPlayerStateOverlay('paused');
                 }
             }
         }
@@ -1631,12 +1695,16 @@
             playerDurationTimeEl.textContent = '00:00';
             currentQuality = 'default';
             playerQualityLabel.textContent = '자동';
+            isPlayerEnded = false;
+            activeVideoThumbUrl = '';
+            setPlayerStateOverlay('hidden');
             closeQualityMenu();
             updatePlayPauseIcon(false);
         }
 
         function mountYouTubePlayer(ytId) {
             modalPlayerContainer.innerHTML = `<div id="ytPlayerTarget" class="w-full h-full"></div>`;
+            setPlayerStateOverlay('loading');
             const createPlayer = () => {
                 ytPlayer = new YT.Player('ytPlayerTarget', {
                     width: '100%',
@@ -1648,6 +1716,7 @@
                         disablekb: 1,
                         fs: 0,             // 유튜브 기본 전체화면 숨김 (자체 전체화면 사용)
                         modestbranding: 1,
+                        iv_load_policy: 3, // 유튜브 주석/카드 숨김
                         rel: 0,
                         playsinline: 1
                     },
@@ -1660,8 +1729,18 @@
                             startPlayerProgressLoop();
                         },
                         onStateChange: (ev) => {
-                            if (ev.data === YT.PlayerState.PLAYING) updatePlayPauseIcon(true);
-                            else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) updatePlayPauseIcon(false);
+                            if (ev.data === YT.PlayerState.PLAYING) {
+                                isPlayerEnded = false;
+                                updatePlayPauseIcon(true);
+                                setPlayerStateOverlay('hidden');
+                            } else if (ev.data === YT.PlayerState.PAUSED) {
+                                updatePlayPauseIcon(false);
+                                setPlayerStateOverlay('paused');
+                            } else if (ev.data === YT.PlayerState.ENDED) {
+                                isPlayerEnded = true;
+                                updatePlayPauseIcon(false);
+                                setPlayerStateOverlay('ended');
+                            }
                         },
                         onPlaybackQualityChange: (ev) => {
                             if (ev && ev.data && currentQuality === 'default') {
@@ -1686,6 +1765,7 @@
             if (!video) return;
             destroyCustomPlayer();
             activeVideoId = videoId;
+            activeVideoThumbUrl = video.thumb || '';
 
             modalCategoryBadge.textContent = video.category;
             modalCategoryBadge.className = `retro-box-sm ${getCategoryColor(video.category)} px-2.5 py-0.5 text-xs font-black shrink-0`;
@@ -1711,9 +1791,22 @@
                 html5VideoEl = document.getElementById('html5CustomVideo');
                 html5VideoEl.volume = currentVolume / 100;
                 html5VideoEl.muted = isMuted;
-                html5VideoEl.addEventListener('play', () => updatePlayPauseIcon(true));
-                html5VideoEl.addEventListener('pause', () => updatePlayPauseIcon(false));
-                html5VideoEl.addEventListener('ended', () => updatePlayPauseIcon(false));
+                html5VideoEl.addEventListener('play', () => {
+                    isPlayerEnded = false;
+                    updatePlayPauseIcon(true);
+                    setPlayerStateOverlay('hidden');
+                });
+                html5VideoEl.addEventListener('pause', () => {
+                    if (!html5VideoEl.ended) {
+                        updatePlayPauseIcon(false);
+                        setPlayerStateOverlay('paused');
+                    }
+                });
+                html5VideoEl.addEventListener('ended', () => {
+                    isPlayerEnded = true;
+                    updatePlayPauseIcon(false);
+                    setPlayerStateOverlay('ended');
+                });
                 playerQualityLabel.textContent = '원본';
                 startPlayerProgressLoop();
             }
@@ -1952,6 +2045,7 @@
         }, { passive: true });
 
         playerClickOverlay.addEventListener('click', togglePlayPause);
+        playerStateOverlay.addEventListener('click', togglePlayPause);
         playerPlayPauseBtn.addEventListener('click', togglePlayPause);
         playerRewindBtn.addEventListener('click', () => {
             seekPlayerTo(getPlayerTime() - 5);
