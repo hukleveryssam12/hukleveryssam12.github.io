@@ -1036,9 +1036,16 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, getDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // 외부 웹(GitHub Pages, Netlify 등)에 직접 올릴 때 null 자리에 본인 웹 설정 객체를 넣으면
-        // 모든 기기에서 '실시간 공유됨' 초록불이 자동으로 켜집니다.
-        const MANUAL_CLOUD_CONFIG = null;
+        // 외부 웹(GitHub Pages, Netlify 등)에 직접 올릴 때 사용하는 Firebase 웹 설정값
+        const MANUAL_CLOUD_CONFIG = {
+            apiKey: "AIzaSyCUMhT1ml7tMppg4oDds1lq24EFQRH--2k",
+            authDomain: "zolupvideo.firebaseapp.com",
+            projectId: "zolupvideo",
+            storageBucket: "zolupvideo.firebasestorage.app",
+            messagingSenderId: "171338764774",
+            appId: "1:171338764774:web:8a2ef0f171bf62b64c4627",
+            measurementId: "G-B5SHG2YFJN"
+        };
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const hasBuiltInConfig = typeof __firebase_config !== 'undefined' && Boolean(__firebase_config);
