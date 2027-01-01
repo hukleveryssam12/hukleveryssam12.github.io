@@ -1956,11 +1956,10 @@
 
         function mountYouTubePlayer(ytId) {
             activeYouTubeId = ytId;
-            // iframe이 세로형(height > width)이 되면 유튜브가 모바일용 중앙 일시정지(||) 버튼을 띄우므로,
-            // 항상 가로형(width > height) 비율을 유지하는 선(height: 156%, top: -28%)에서 상·하단 유튜브 UI만 프레임 밖으로 숨김
+            // 4:3 이상의 데스크톱 가로형 비율을 유지(top: -16%, height: 132%)해 모바일 중앙 버튼 노출을 최소화하면서 상·하단 유튜브 UI만 숨김
             modalPlayerContainer.innerHTML = `
                 <div class="relative w-full max-h-full aspect-video overflow-hidden bg-black">
-                    <div class="absolute left-0 w-full pointer-events-none" style="top: -28%; height: 156%;">
+                    <div class="absolute left-0 w-full pointer-events-none" style="top: -16%; height: 132%;">
                         <div id="ytPlayerTarget" class="w-full h-full"></div>
                     </div>
                 </div>
@@ -1983,9 +1982,14 @@
                     },
                     events: {
                         onReady: (ev) => {
+                            // iframe이 포커스를 가져가 유튜브 중앙 버튼이 고정되는 현상 방지
+                            const iframe = ev.target.getIframe && ev.target.getIframe();
+                            if (iframe) {
+                                iframe.setAttribute('tabindex', '-1');
+                                iframe.style.pointerEvents = 'none';
+                            }
                             ev.target.setVolume(currentVolume);
                             if (isMuted) ev.target.mute();
-                            ev.target.playVideo();
                             updatePlayPauseIcon(true);
                             startPlayerProgressLoop();
                         },
