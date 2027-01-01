@@ -127,6 +127,49 @@
             animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
+        /* 영상 카드 부드러운 등장 애니메이션 */
+        @keyframes cardFadeUp {
+            0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .card-animate {
+            opacity: 0;
+            animation: cardFadeUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 업로드 로딩 바 사선 스트라이프 애니메이션 */
+        @keyframes progressStripe {
+            0% { background-position: 0 0; }
+            100% { background-position: 32px 0; }
+        }
+        .upload-progress-stripe {
+            background-image: linear-gradient(
+                45deg,
+                rgba(24, 24, 27, 0.14) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(24, 24, 27, 0.14) 50%,
+                rgba(24, 24, 27, 0.14) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 32px 32px;
+            animation: progressStripe 0.6s linear infinite;
+        }
+
+        /* 커스텀 플레이어 컨트롤 바 표시/숨김 애니메이션 */
+        #customPlayerControls {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #customPlayerControls.controls-hidden {
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+        }
+
         /* 비밀번호 잠금 화면 전용 폰트: 스포카 한 산스 네오 강제 적용 */
         #lockScreen, #lockScreen * {
             font-family: 'Spoqa Han Sans Neo', -apple-system, BlinkMacSystemFont, sans-serif !important;
@@ -457,7 +500,7 @@
                     </div>
 
                     <!-- 자체 커스텀 컨트롤 바 (일반 & 전체화면 공통) -->
-                    <div id="customPlayerControls" class="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/90 via-black/65 to-transparent px-3 sm:px-4 pt-8 pb-2.5 sm:pb-3 text-white transition-opacity duration-200">
+                    <div id="customPlayerControls" class="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/90 via-black/65 to-transparent px-3 sm:px-4 pt-8 pb-2.5 sm:pb-3 text-white">
                         <!-- 자체 재생바 -->
                         <div class="flex items-center gap-2.5 mb-2">
                             <span id="playerCurrentTime" class="text-[11px] sm:text-xs font-bold tabular-nums min-w-[38px]">00:00</span>
@@ -465,7 +508,7 @@
                             <span id="playerDurationTime" class="text-[11px] sm:text-xs font-bold tabular-nums min-w-[38px] text-right">00:00</span>
                         </div>
 
-                        <!-- 하단 버튼 줄: 재생/일시정지, 5초 뒤로, 10초 앞으로 | 소리조절바, 전체화면 -->
+                        <!-- 하단 버튼 줄: 재생/일시정지, 5초 뒤로, 10초 앞으로 | 소리조절바, 화질 설정, 전체화면 -->
                         <div class="flex items-center justify-between gap-2">
                             <!-- 왼쪽: 재생/이동 컨트롤 -->
                             <div class="flex items-center gap-1.5 sm:gap-2">
@@ -484,7 +527,7 @@
                                     <span>-5초</span>
                                 </button>
 
-                                <!-- 10초 앞으로 -->
+                                <!-- 10초 앞으로가기 -->
                                 <button type="button" id="playerForwardBtn" title="10초 앞으로" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/30 text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer">
                                     <span>+10초</span>
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -493,7 +536,7 @@
                                 </button>
                             </div>
 
-                            <!-- 오른쪽: 소리조절바 & 전체화면 -->
+                            <!-- 오른쪽: 소리조절바, 화질 설정 & 전체화면 -->
                             <div class="flex items-center gap-2 sm:gap-3">
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" id="playerMuteBtn" title="음소거" class="p-1.5 rounded-xl hover:bg-white/20 transition-colors cursor-pointer">
@@ -502,6 +545,20 @@
                                         </svg>
                                     </button>
                                     <input type="range" id="playerVolumeBar" min="0" max="100" value="100" class="player-range w-16 sm:w-24">
+                                </div>
+
+                                <!-- 화질 설정 버튼 & 팝업 메뉴 -->
+                                <div class="relative" id="playerQualityWrap">
+                                    <button type="button" id="playerQualityBtn" title="화질 설정" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-box-vivid hover:text-ink text-xs font-extrabold flex items-center gap-1 transition-colors cursor-pointer">
+                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        </svg>
+                                        <span id="playerQualityLabel">자동</span>
+                                    </button>
+                                    <div id="playerQualityMenu" class="hidden absolute bottom-full right-0 mb-2 w-28 rounded-xl border-2 border-white/20 bg-neutral-900/95 backdrop-blur-md p-1 shadow-xl z-30">
+                                        <!-- JS로 화질 목록 렌더링 -->
+                                    </div>
                                 </div>
 
                                 <!-- 전체화면 토글 -->
@@ -547,7 +604,25 @@
 
     <!-- ==================== 모달 2: 새 영상 추가 모달 ==================== -->
     <div id="addModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-xs">
-        <div class="retro-box bg-box-white w-full max-w-lg max-h-[92vh] flex flex-col modal-pop overflow-hidden">
+        <div class="relative retro-box bg-box-white w-full max-w-lg max-h-[92vh] flex flex-col modal-pop overflow-hidden">
+            <!-- 영상 업로드 0~100% 로딩 오버레이 -->
+            <div id="uploadLoadingOverlay" class="hidden absolute inset-0 z-30 bg-cream/95 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
+                <div class="retro-box bg-box-white w-full max-w-xs p-5 space-y-3.5 modal-pop">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl border-[3px] border-ink bg-box-vivid mx-auto animate-bounce">
+                        <svg class="w-6 h-6 text-ink" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 id="uploadStatusText" class="text-base sm:text-lg font-black text-ink">영상을 업로드하는 중...</h3>
+                        <p id="uploadPercentText" class="text-3xl sm:text-4xl font-black text-ink tabular-nums mt-1">0%</p>
+                    </div>
+                    <div class="w-full h-5 rounded-full border-[2.5px] border-ink bg-neutral-100 overflow-hidden p-0.5">
+                        <div id="uploadProgressBar" class="h-full rounded-full bg-box-vivid upload-progress-stripe transition-[width] duration-75" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
             <div class="flex items-center justify-between px-4 py-3 border-b-[3px] border-ink bg-box-vivid shrink-0">
                 <h2 class="text-lg sm:text-xl font-black">새 졸업 영상 추가</h2>
                 <button id="closeAddModalBtn" class="retro-box-sm retro-interactive bg-box-white p-1.5 cursor-pointer" aria-label="닫기">
@@ -739,6 +814,21 @@
         let isSeekDragging = false;
         let currentVolume = 100;
         let isMuted = false;
+        let currentQuality = 'default';
+        let controlsHideTimer = null;
+        let cursorEnterTime = 0;
+        let isUploadingVideo = false;
+        const QUALITY_LABELS = {
+            hd2160: '2160p',
+            hd1440: '1440p',
+            hd1080: '1080p',
+            hd720: '720p',
+            large: '480p',
+            medium: '360p',
+            small: '240p',
+            tiny: '144p',
+            default: '자동'
+        };
 
         // ==================== DOM 요소 ====================
         const lockScreen = document.getElementById('lockScreen');
@@ -769,6 +859,7 @@
         const modalVideoTitle = document.getElementById('modalVideoTitle');
         const modalPlayerWrapper = document.getElementById('modalPlayerWrapper');
         const modalPlayerContainer = document.getElementById('modalPlayerContainer');
+        const customPlayerControls = document.getElementById('customPlayerControls');
         const playerClickOverlay = document.getElementById('playerClickOverlay');
         const playerCenterBadge = document.getElementById('playerCenterBadge');
         const centerBadgeIcon = document.getElementById('centerBadgeIcon');
@@ -782,6 +873,10 @@
         const playerMuteBtn = document.getElementById('playerMuteBtn');
         const volumeIcon = document.getElementById('volumeIcon');
         const playerVolumeBar = document.getElementById('playerVolumeBar');
+        const playerQualityWrap = document.getElementById('playerQualityWrap');
+        const playerQualityBtn = document.getElementById('playerQualityBtn');
+        const playerQualityLabel = document.getElementById('playerQualityLabel');
+        const playerQualityMenu = document.getElementById('playerQualityMenu');
         const playerFullscreenBtn = document.getElementById('playerFullscreenBtn');
         const fullscreenIcon = document.getElementById('fullscreenIcon');
         const modalVideoDate = document.getElementById('modalVideoDate');
@@ -803,6 +898,10 @@
         const thumbPreviewWrap = document.getElementById('thumbPreviewWrap');
         const thumbPreviewImg = document.getElementById('thumbPreviewImg');
         const clearThumbBtn = document.getElementById('clearThumbBtn');
+        const uploadLoadingOverlay = document.getElementById('uploadLoadingOverlay');
+        const uploadStatusText = document.getElementById('uploadStatusText');
+        const uploadPercentText = document.getElementById('uploadPercentText');
+        const uploadProgressBar = document.getElementById('uploadProgressBar');
 
         // 카테고리 추가 모달
         const addCategoryModal = document.getElementById('addCategoryModal');
@@ -1155,13 +1254,13 @@
 
             if (viewMode === 'grid') {
                 videoGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4';
-                videoGrid.innerHTML = filtered.map(v => {
+                videoGrid.innerHTML = filtered.map((v, idx) => {
                     const isBookmarked = bookmarks.includes(v.id);
                     const badgeColor = getCategoryColor(v.category);
                     const thumbUrl = v.thumb || `https://placehold.co/640x360/FFD866/18181B?text=${encodeURIComponent(v.title.slice(0, 12))}`;
 
                     return `
-                        <article data-id="${v.id}" class="video-card retro-box retro-interactive bg-box-white overflow-hidden flex flex-col cursor-pointer">
+                        <article data-id="${v.id}" style="animation-delay: ${Math.min(idx * 45, 360)}ms" class="video-card card-animate retro-box retro-interactive bg-box-white overflow-hidden flex flex-col cursor-pointer">
                             <div class="relative aspect-video bg-neutral-900 border-b-[3px] border-ink overflow-hidden group">
                                 <img
                                     src="${escapeHtml(thumbUrl)}"
@@ -1196,13 +1295,13 @@
                 }).join('');
             } else {
                 videoGrid.className = 'flex flex-col gap-2.5';
-                videoGrid.innerHTML = filtered.map(v => {
+                videoGrid.innerHTML = filtered.map((v, idx) => {
                     const isBookmarked = bookmarks.includes(v.id);
                     const badgeColor = getCategoryColor(v.category);
                     const thumbUrl = v.thumb || `https://placehold.co/320x180/FFD866/18181B?text=${encodeURIComponent(v.title.slice(0, 10))}`;
 
                     return `
-                        <article data-id="${v.id}" class="video-card retro-box-sm retro-interactive bg-box-white p-2.5 flex items-center gap-3 cursor-pointer">
+                        <article data-id="${v.id}" style="animation-delay: ${Math.min(idx * 35, 280)}ms" class="video-card card-animate retro-box-sm retro-interactive bg-box-white p-2.5 flex items-center gap-3 cursor-pointer">
                             <div class="relative w-32 sm:w-44 aspect-video shrink-0 rounded-lg border-2 border-ink overflow-hidden bg-black">
                                 <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(v.title)}" onerror="this.src='https://placehold.co/320x180/FFE898/18181B?text=VIDEO'" class="w-full h-full object-cover">
                                 ${v.duration ? `<span class="absolute bottom-1 right-1 bg-ink text-white px-1.5 py-0.5 rounded text-[10px] font-bold">${escapeHtml(v.duration)}</span>` : ''}
@@ -1257,6 +1356,27 @@
         }
 
         // ==================== 커스텀 플레이어 제어 (YouTube & MP4 공통) ====================
+        function showPlayerControls() {
+            clearTimeout(controlsHideTimer);
+            customPlayerControls.classList.remove('controls-hidden');
+        }
+
+        function hidePlayerControls() {
+            clearTimeout(controlsHideTimer);
+            closeQualityMenu();
+            customPlayerControls.classList.add('controls-hidden');
+        }
+
+        function scheduleAutoHideWhileIdle() {
+            clearTimeout(controlsHideTimer);
+            // 마우스가 화면 위에서 오래 움직이지 않으면 3초 뒤 자연스럽게 숨김 (단, 화질 메뉴가 열려있지 않을 때)
+            controlsHideTimer = setTimeout(() => {
+                if (isPlayerPlaying && playerQualityMenu.classList.contains('hidden') && !isSeekDragging) {
+                    hidePlayerControls();
+                }
+            }, 3000);
+        }
+
         function formatTime(sec) {
             if (!isFinite(sec) || sec < 0) return '00:00';
             const total = Math.floor(sec);
@@ -1403,6 +1523,79 @@
             }
         }
 
+        function getQualityLabel(q) {
+            return QUALITY_LABELS[q] || '자동';
+        }
+
+        function closeQualityMenu() {
+            playerQualityMenu.classList.add('hidden');
+        }
+
+        function renderQualityMenu() {
+            if (html5VideoEl) {
+                playerQualityMenu.innerHTML = `
+                    <div class="px-2.5 py-1.5 text-xs font-bold text-neutral-300 text-center">원본 화질</div>
+                `;
+                return;
+            }
+
+            let levels = [];
+            if (ytPlayer && typeof ytPlayer.getAvailableQualityLevels === 'function') {
+                levels = ytPlayer.getAvailableQualityLevels() || [];
+            }
+
+            // API에서 아직 목록을 못 받아온 경우 기본 화질 옵션 제공
+            if (!levels || levels.length === 0) {
+                levels = ['hd1080', 'hd720', 'large', 'medium', 'small', 'default'];
+            } else if (!levels.includes('default')) {
+                levels = [...levels, 'default'];
+            }
+
+            playerQualityMenu.innerHTML = levels.map(level => {
+                const isSelected = currentQuality === level;
+                return `
+                    <button
+                        type="button"
+                        data-quality="${level}"
+                        class="quality-opt-btn w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-extrabold flex items-center justify-between transition-colors cursor-pointer ${isSelected ? 'bg-box-vivid text-ink' : 'text-white hover:bg-white/15'}"
+                    >
+                        <span>${getQualityLabel(level)}</span>
+                        ${isSelected ? '<span>✓</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            playerQualityMenu.querySelectorAll('.quality-opt-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setPlayerQuality(btn.dataset.quality);
+                });
+            });
+        }
+
+        function setPlayerQuality(level) {
+            currentQuality = level;
+            playerQualityLabel.textContent = getQualityLabel(level);
+
+            if (ytPlayer) {
+                try {
+                    if (typeof ytPlayer.setPlaybackQualityRange === 'function') {
+                        if (level === 'default') {
+                            ytPlayer.setPlaybackQualityRange('small', 'highres');
+                        } else {
+                            ytPlayer.setPlaybackQualityRange(level, level);
+                        }
+                    }
+                    if (typeof ytPlayer.setPlaybackQuality === 'function') {
+                        ytPlayer.setPlaybackQuality(level);
+                    }
+                } catch (e) {}
+            }
+
+            closeQualityMenu();
+            showToast(`화질 설정: ${getQualityLabel(level)}`);
+        }
+
         function startPlayerProgressLoop() {
             clearInterval(playerProgressTimer);
             playerProgressTimer = setInterval(() => {
@@ -1420,6 +1613,10 @@
         function destroyCustomPlayer() {
             clearInterval(playerProgressTimer);
             playerProgressTimer = null;
+            clearTimeout(controlsHideTimer);
+            controlsHideTimer = null;
+            cursorEnterTime = 0;
+            showPlayerControls();
             if (ytPlayer && typeof ytPlayer.destroy === 'function') {
                 try { ytPlayer.destroy(); } catch (e) {}
             }
@@ -1432,6 +1629,9 @@
             playerSeekBar.value = 0;
             playerCurrentTimeEl.textContent = '00:00';
             playerDurationTimeEl.textContent = '00:00';
+            currentQuality = 'default';
+            playerQualityLabel.textContent = '자동';
+            closeQualityMenu();
             updatePlayPauseIcon(false);
         }
 
@@ -1462,6 +1662,11 @@
                         onStateChange: (ev) => {
                             if (ev.data === YT.PlayerState.PLAYING) updatePlayPauseIcon(true);
                             else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) updatePlayPauseIcon(false);
+                        },
+                        onPlaybackQualityChange: (ev) => {
+                            if (ev && ev.data && currentQuality === 'default') {
+                                playerQualityLabel.textContent = `자동(${getQualityLabel(ev.data)})`;
+                            }
                         }
                     }
                 });
@@ -1509,6 +1714,7 @@
                 html5VideoEl.addEventListener('play', () => updatePlayPauseIcon(true));
                 html5VideoEl.addEventListener('pause', () => updatePlayPauseIcon(false));
                 html5VideoEl.addEventListener('ended', () => updatePlayPauseIcon(false));
+                playerQualityLabel.textContent = '원본';
                 startPlayerProgressLoop();
             }
 
@@ -1539,6 +1745,8 @@
         function openAddModal() {
             addVideoForm.reset();
             resetThumbSelection();
+            uploadLoadingOverlay.classList.add('hidden');
+            isUploadingVideo = false;
             renderCategorySelect();
             addModal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
@@ -1546,8 +1754,53 @@
         }
 
         function closeAddModal() {
+            if (isUploadingVideo) return;
             addModal.classList.add('hidden');
             document.body.style.overflow = '';
+        }
+
+        function runUploadProgressAnimation(onComplete) {
+            isUploadingVideo = true;
+            uploadLoadingOverlay.classList.remove('hidden');
+            uploadPercentText.textContent = '0%';
+            uploadProgressBar.style.width = '0%';
+            uploadStatusText.textContent = '영상 정보를 확인하는 중...';
+
+            const durationMs = 1350;
+            const startTime = performance.now();
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const rawProgress = Math.min(1, elapsed / durationMs);
+                // 부드러운 ease-out 가속 곡선
+                const eased = 1 - Math.pow(1 - rawProgress, 2.2);
+                const percent = Math.round(eased * 100);
+
+                uploadPercentText.textContent = `${percent}%`;
+                uploadProgressBar.style.width = `${percent}%`;
+
+                if (percent < 35) {
+                    uploadStatusText.textContent = '영상 정보를 확인하는 중...';
+                } else if (percent < 75) {
+                    uploadStatusText.textContent = '썸네일과 데이터를 정리하는 중...';
+                } else if (percent < 100) {
+                    uploadStatusText.textContent = '아카이브에 저장하는 중...';
+                } else {
+                    uploadStatusText.textContent = '업로드 완료!';
+                }
+
+                if (rawProgress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    setTimeout(() => {
+                        isUploadingVideo = false;
+                        uploadLoadingOverlay.classList.add('hidden');
+                        onComplete();
+                    }, 280);
+                }
+            }
+
+            requestAnimationFrame(step);
         }
 
         function updateViewButtonsUI() {
@@ -1663,6 +1916,41 @@
         thumbPreviewWrap.addEventListener('click', resetThumbSelection);
 
         // 커스텀 플레이어 버튼 및 슬라이더 이벤트
+        // 마우스 커서 진입/이동/이탈에 따른 재생바 자동 표시·숨김 애니메이션
+        modalPlayerWrapper.addEventListener('mouseenter', () => {
+            cursorEnterTime = Date.now();
+            showPlayerControls();
+            scheduleAutoHideWhileIdle();
+        });
+
+        modalPlayerWrapper.addEventListener('mousemove', () => {
+            if (!cursorEnterTime) cursorEnterTime = Date.now();
+            showPlayerControls();
+            scheduleAutoHideWhileIdle();
+        });
+
+        modalPlayerWrapper.addEventListener('mouseleave', () => {
+            clearTimeout(controlsHideTimer);
+            const stayDuration = cursorEnterTime ? (Date.now() - cursorEnterTime) : 0;
+            cursorEnterTime = 0;
+
+            // 마우스 커서가 화면에 오랫동안(2초 이상) 머물다가 빠져나가면 2초 뒤 부드럽게 사라짐
+            if (stayDuration >= 2000) {
+                controlsHideTimer = setTimeout(() => {
+                    hidePlayerControls();
+                }, 2000);
+            } else {
+                hidePlayerControls();
+            }
+        });
+
+        // 모바일 터치 시 컨트롤 바 표시
+        modalPlayerWrapper.addEventListener('touchstart', () => {
+            cursorEnterTime = Date.now();
+            showPlayerControls();
+            scheduleAutoHideWhileIdle();
+        }, { passive: true });
+
         playerClickOverlay.addEventListener('click', togglePlayPause);
         playerPlayPauseBtn.addEventListener('click', togglePlayPause);
         playerRewindBtn.addEventListener('click', () => {
@@ -1691,6 +1979,24 @@
 
         playerVolumeBar.addEventListener('input', (e) => applyPlayerVolume(e.target.value));
         playerMuteBtn.addEventListener('click', toggleMute);
+
+        playerQualityBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = playerQualityMenu.classList.contains('hidden');
+            if (isHidden) {
+                renderQualityMenu();
+                playerQualityMenu.classList.remove('hidden');
+            } else {
+                closeQualityMenu();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!playerQualityWrap.contains(e.target)) {
+                closeQualityMenu();
+            }
+        });
+
         playerFullscreenBtn.addEventListener('click', toggleFullscreen);
 
         document.addEventListener('fullscreenchange', () => {
@@ -1702,6 +2008,8 @@
 
         addVideoForm.addEventListener('submit', (e) => {
             e.preventDefault();
+            if (isUploadingVideo) return;
+
             const title = document.getElementById('inputTitle').value.trim();
             const category = inputCategory.value || '미분류';
             const duration = document.getElementById('inputDuration').value.trim();
@@ -1719,30 +2027,22 @@
             const now = new Date();
             const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
 
-            customVideos.unshift({
-                id: 'vid_' + Date.now(),
-                title,
-                category,
-                duration,
-                url,
-                thumb,
-                desc,
-                date: dateStr
-            });
-            saveVideos();
-            closeAddModal();
-            renderVideos();
-            showToast('새 영상이 등록되었습니다!');
-        });
-
-        closeAddCategoryModalBtn.addEventListener('click', closeAddCategoryModal);
-        cancelAddCategoryBtn.addEventListener('click', closeAddCategoryModal);
-        addCategoryModal.addEventListener('click', (e) => { if (e.target === addCategoryModal) closeAddCategoryModal(); });
-
-        colorOptions.forEach(btn => {
-            btn.addEventListener('click', () => {
-                selectedCategoryColor = btn.dataset.color;
-                updateColorPickerUI();
+            // 0~100% 로딩 애니메이션 후 영상 등록 완료
+            runUploadProgressAnimation(() => {
+                customVideos.unshift({
+                    id: 'vid_' + Date.now(),
+                    title,
+                    category,
+                    duration,
+                    url,
+                    thumb,
+                    desc,
+                    date: dateStr
+                });
+                saveVideos();
+                closeAddModal();
+                renderVideos();
+                showToast('새 영상이 등록되었습니다!');
             });
         });
 
@@ -1760,6 +2060,17 @@
             renderCategoryTabs();
             renderCategorySelect();
             showToast(`'${name}' 카테고리가 추가되었습니다!`);
+        });
+
+        closeAddCategoryModalBtn.addEventListener('click', closeAddCategoryModal);
+        cancelAddCategoryBtn.addEventListener('click', closeAddCategoryModal);
+        addCategoryModal.addEventListener('click', (e) => { if (e.target === addCategoryModal) closeAddCategoryModal(); });
+
+        colorOptions.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedCategoryColor = btn.dataset.color;
+                updateColorPickerUI();
+            });
         });
 
         closeVideoModalBtn.addEventListener('click', closeVideoModal);
