@@ -1956,10 +1956,10 @@
 
         function mountYouTubePlayer(ytId) {
             activeYouTubeId = ytId;
-            // 4:3 이상의 데스크톱 가로형 비율을 유지(top: -16%, height: 132%)해 모바일 중앙 버튼 노출을 최소화하면서 상·하단 유튜브 UI만 숨김
+            // controls: 1(데스크톱 표준)로 중앙 || 버튼 생성을 막고, 상·하단 레터박스 영역(top: -25%, height: 150%)만 가려 영상 잘림 없이 유튜브 UI 완전 숨김
             modalPlayerContainer.innerHTML = `
                 <div class="relative w-full max-h-full aspect-video overflow-hidden bg-black">
-                    <div class="absolute left-0 w-full pointer-events-none" style="top: -16%; height: 132%;">
+                    <div class="absolute left-0 w-full pointer-events-none" style="top: -25%; height: 150%;">
                         <div id="ytPlayerTarget" class="w-full h-full"></div>
                     </div>
                 </div>
@@ -1972,7 +1972,7 @@
                     videoId: ytId,
                     playerVars: {
                         autoplay: 1,
-                        controls: 0,       // 유튜브 기본 재생바 숨김 (자체 재생바 사용)
+                        controls: 1,       // 데스크톱 표준 모드(중앙 || 버튼 방지) + 상·하단 여백 크롭으로 자체 재생바만 표시
                         disablekb: 1,
                         fs: 0,             // 유튜브 기본 전체화면 숨김 (자체 전체화면 사용)
                         modestbranding: 1,
