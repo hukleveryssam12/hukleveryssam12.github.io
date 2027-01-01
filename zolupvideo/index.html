@@ -343,6 +343,36 @@
 
     <!-- ==================== 메인 아카이브 헤더 ==================== -->
     <header class="w-full border-b-[3px] border-ink bg-cream sticky top-0 z-30">
+        <!-- 백그라운드 MP4 다운로드 상태 미니 바 (다운로드 중 X를 눌러 닫으면 상단에 표시) -->
+        <div id="bgDownloadBar" class="hidden w-full border-b-[2.5px] border-ink bg-ink text-white transition-colors">
+            <div id="bgDownloadBarInner" class="w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 cursor-pointer" title="클릭하여 다운로드 화면 열기">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span id="bgDownloadIconWrap" class="w-5 h-5 rounded-md bg-box-vivid text-ink flex items-center justify-center shrink-0">
+                        <svg id="bgDownloadIcon" class="w-3.5 h-3.5 animate-bounce" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                    </span>
+                    <span id="bgDownloadStatusBadge" class="text-[10px] sm:text-xs font-black bg-white/15 px-1.5 py-0.5 rounded shrink-0 whitespace-nowrap">다운로드 중</span>
+                    <span id="bgDownloadFileName" class="text-[11px] sm:text-xs font-extrabold text-white/95 truncate min-w-0">영상 파일 이름</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="hidden sm:block w-24 md:w-32 h-2 rounded-full bg-white/20 overflow-hidden">
+                        <div id="bgDownloadProgressBar" class="h-full rounded-full bg-box-vivid upload-progress-stripe transition-[width] duration-150" style="width: 0%;"></div>
+                    </div>
+                    <span id="bgDownloadPercent" class="text-[11px] sm:text-xs font-black text-box-vivid tabular-nums min-w-[34px] text-right">0%</span>
+                    <button type="button" id="bgDownloadCloseBtn" title="다운로드 중지 / 닫기" aria-label="다운로드 중지 또는 닫기" class="w-5 h-5 rounded-md bg-white/15 hover:bg-white/30 flex items-center justify-center shrink-0 cursor-pointer transition-colors">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <!-- 모바일 화면용 하단 진행률 선 -->
+            <div class="sm:hidden w-full h-[3px] bg-white/15 overflow-hidden">
+                <div id="bgDownloadProgressBarMobile" class="h-full bg-box-vivid transition-[width] duration-150" style="width: 0%;"></div>
+            </div>
+        </div>
+
         <div class="w-full max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 sm:py-3 flex flex-col gap-2.5">
             <!-- 1행: 로고/타이틀 + 연도 뱃지 + 검색창 + 액션 버튼 -->
             <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -499,12 +529,15 @@
                             <span id="playerOverlayLabel" class="retro-box-sm bg-box-white text-ink px-4 py-1 text-xs sm:text-sm font-black">
                                 영상 재생하기
                             </span>
+                            <button type="button" id="playerRedownloadBtn" class="hidden retro-box-sm retro-interactive bg-red-100 text-red-700 px-3.5 py-1.5 text-xs font-black cursor-pointer">
+                                캐시 지우고 처음부터 다시 받기
+                            </button>
                         </div>
                     </div>
 
                     <!-- 다른 폰에서 공유된 MP4 다운로드 로딩 오버레이 -->
-                    <div id="cloudMp4DownloadOverlay" class="hidden absolute inset-0 z-[25] bg-[#121214]/95 flex flex-col items-center justify-center gap-2.5 px-6 text-center text-white">
-                        <div class="w-12 h-12 rounded-2xl border-[3px] border-white bg-box-vivid text-ink flex items-center justify-center animate-bounce">
+                    <div id="cloudMp4DownloadOverlay" class="hidden absolute inset-0 z-[25] bg-[#121214]/95 flex flex-col items-center justify-center gap-2 px-6 text-center text-white">
+                        <div class="w-11 h-11 rounded-2xl border-[3px] border-white bg-box-vivid text-ink flex items-center justify-center animate-bounce">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
@@ -516,7 +549,10 @@
                         </div>
                         <p id="cloudMp4DownloadMeta" class="text-xs font-extrabold text-white/90 tabular-nums">0MB / 0MB</p>
                         <p id="cloudMp4DownloadEta" class="text-xs font-bold text-box-yellow tabular-nums">예상 남은 시간: 계산 중...</p>
-                        <p class="text-[11px] font-bold text-white/60">한 번 받아두면 다음부터는 바로 재생돼요</p>
+                        <p class="text-[11px] font-bold text-white/65">창의 X를 누르면 위쪽 바에서 백그라운드로 계속 받아요</p>
+                        <button type="button" id="cancelCloudDownloadBtn" class="mt-0.5 px-3 py-1 rounded-lg border-2 border-white/40 bg-white/10 hover:bg-white/25 text-[11px] font-black text-white cursor-pointer transition-colors">
+                            잠시 멈추기 (이어받기 가능)
+                        </button>
                     </div>
 
                     <!-- 영상 클릭 시 재생/일시정지 토글용 투명 오버레이 -->
@@ -1080,6 +1116,7 @@
 
         // ==================== 상태 및 상수 ====================
         const ARCHIVE_PASSWORD = '2662';
+        const UNLOCK_SESSION_KEY = 'grad_archive_unlocked_session_v1';
         const LS_KEYS = {
             nickname: 'grad_archive_nickname_v1',
             bookmarks: 'grad_archive_bookmarks_v1',
@@ -1111,17 +1148,23 @@
             'bg-box-white'
         ];
 
-        // Firestore 1MB 문서 제한을 안전하게 피하기 위한 480KB 분할 업로드 설정 (전체 파일 용량 제한 없음)
+        // Firestore 1MB 문서 제한을 안전하게 피하기 위한 480KB 분할 업로드/다운로드 설정 (전체 용량 제한 없음)
+        const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
         const CLOUD_MP4_CHUNK_SIZE = 480 * 1024;
-        const CLOUD_UPLOAD_BATCH_SIZE = 4;
-        const CLOUD_DOWNLOAD_BATCH_SIZE = 5;
+        const CLOUD_UPLOAD_BATCH_SIZE = IS_MOBILE ? 2 : 3;
+        const CLOUD_DOWNLOAD_BATCH_SIZE = IS_MOBILE ? 2 : 4;
+        const CHUNK_REQUEST_TIMEOUT_MS = 20000;
         const CHUNK_RETRY_COUNT = 3;
+        const MINI_BLOB_GROUP_SIZE = 12; // 약 5.7MB 단위 저메모리 미니 Blob 조립
 
+        // 기존 DB(v2)에서 videoChunksCache 스토어를 추가하기 위해 v3으로 업그레이드
         const DB_NAME = 'GraduationArchiveVideosDB';
-        const DB_VERSION = 2;
+        const DB_VERSION = 3;
         const VIDEO_STORE_NAME = 'videos';
         const LOCAL_META_STORE_NAME = 'localMeta';
+        const CHUNK_CACHE_STORE_NAME = 'videoChunksCache';
 
+        let idbPromise = null;
         let cloudVideos = [];
         let localOnlyVideos = [];
         let customVideos = [];
@@ -1129,6 +1172,7 @@
         let bookmarks = [];
         let visitLogs = [];
         let channelProfiles = {};
+        let cachedVideoIds = new Set();
         let savedNickname = '';
         let enteredPin = '';
         let isUnlocked = false;
@@ -1147,7 +1191,9 @@
         let selectedChannelAvatarDataUrl = '';
         let selectedVideoFile = null;
         let currentObjectUrl = null;
-        let currentDownloadToken = 0;
+        let currentMountToken = 0;   // 모달 플레이어 표시 세션 토큰
+        let bgDownloadToken = 0;     // 백그라운드 다운로드 토큰 (모달을 닫아도 유지)
+        let activeBgDownload = null; // 현재 백그라운드 다운로드 상태 객체
         let activeUploadAbort = null;
         let activeShareAbort = null;
         let isUploadingVideo = false;
@@ -1176,6 +1222,17 @@
         const lockTime = document.getElementById('lockTime');
         const pinBoxGroup = document.getElementById('pinBoxGroup');
         const pinBoxes = pinBoxGroup.querySelectorAll('.pin-box');
+
+        const bgDownloadBar = document.getElementById('bgDownloadBar');
+        const bgDownloadBarInner = document.getElementById('bgDownloadBarInner');
+        const bgDownloadIconWrap = document.getElementById('bgDownloadIconWrap');
+        const bgDownloadIcon = document.getElementById('bgDownloadIcon');
+        const bgDownloadStatusBadge = document.getElementById('bgDownloadStatusBadge');
+        const bgDownloadFileName = document.getElementById('bgDownloadFileName');
+        const bgDownloadProgressBar = document.getElementById('bgDownloadProgressBar');
+        const bgDownloadProgressBarMobile = document.getElementById('bgDownloadProgressBarMobile');
+        const bgDownloadPercent = document.getElementById('bgDownloadPercent');
+        const bgDownloadCloseBtn = document.getElementById('bgDownloadCloseBtn');
 
         const searchInput = document.getElementById('searchInput');
         const totalCountBadge = document.getElementById('totalCountBadge');
@@ -1215,6 +1272,7 @@
         const playerOverlayActionBtn = document.getElementById('playerOverlayActionBtn');
         const playerOverlayIcon = document.getElementById('playerOverlayIcon');
         const playerOverlayLabel = document.getElementById('playerOverlayLabel');
+        const playerRedownloadBtn = document.getElementById('playerRedownloadBtn');
         const playerClickOverlay = document.getElementById('playerClickOverlay');
         const playerCenterBadge = document.getElementById('playerCenterBadge');
         const centerBadgeIcon = document.getElementById('centerBadgeIcon');
@@ -1255,6 +1313,7 @@
         const cloudMp4DownloadBar = document.getElementById('cloudMp4DownloadBar');
         const cloudMp4DownloadMeta = document.getElementById('cloudMp4DownloadMeta');
         const cloudMp4DownloadEta = document.getElementById('cloudMp4DownloadEta');
+        const cancelCloudDownloadBtn = document.getElementById('cancelCloudDownloadBtn');
 
         const cloudShareProgressOverlay = document.getElementById('cloudShareProgressOverlay');
         const cloudShareStatusText = document.getElementById('cloudShareStatusText');
@@ -1336,7 +1395,7 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
-            }, 2800);
+            }, 3000);
         }
 
         function escapeHtml(str) {
@@ -1347,6 +1406,37 @@
                 '"': '&quot;',
                 "'": '&#39;'
             }[ch]));
+        }
+
+        function yieldToUI() {
+            return new Promise((resolve) => setTimeout(resolve, 0));
+        }
+
+        function withTimeout(promise, ms, errMsg = '요청 시간 초과') {
+            let timer = null;
+            const timeoutPromise = new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error(errMsg)), ms);
+            });
+            return Promise.race([promise, timeoutPromise]).finally(() => {
+                if (timer) clearTimeout(timer);
+            });
+        }
+
+        function copyTextFallback(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand('copy');
+                ta.remove();
+                return ok;
+            } catch (e) {
+                return false;
+            }
         }
 
         function formatTime(sec) {
@@ -1386,7 +1476,7 @@
             const startedAt = performance.now();
             let lastTime = startedAt;
             let lastBytes = 0;
-            let smoothedSpeed = 0; // bytes per second
+            let smoothedSpeed = 0;
 
             return {
                 update(doneBytes) {
@@ -1538,6 +1628,8 @@
                     if (settled) return;
                     settled = true;
                     URL.revokeObjectURL(tempUrl);
+                    video.removeAttribute('src');
+                    video.load();
                     resolve({ durationStr, thumbDataUrl });
                 };
 
@@ -1600,9 +1692,10 @@
             }
         }
 
-        // ==================== IndexedDB (로컬 MP4 원본 및 캐시 저장) ====================
+        // ==================== IndexedDB (단일 연결 재사용 · 청크 즉시 저장 · 이어받기 캐시) ====================
         function openVideoDB() {
-            return new Promise((resolve, reject) => {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve, reject) => {
                 const req = indexedDB.open(DB_NAME, DB_VERSION);
                 req.onupgradeneeded = (e) => {
                     const idb = e.target.result;
@@ -1612,10 +1705,26 @@
                     if (!idb.objectStoreNames.contains(LOCAL_META_STORE_NAME)) {
                         idb.createObjectStore(LOCAL_META_STORE_NAME, { keyPath: 'id' });
                     }
+                    if (!idb.objectStoreNames.contains(CHUNK_CACHE_STORE_NAME)) {
+                        const store = idb.createObjectStore(CHUNK_CACHE_STORE_NAME, { keyPath: 'key' });
+                        store.createIndex('by_videoId', 'videoId', { unique: false });
+                    }
                 };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
+                req.onsuccess = () => {
+                    const db = req.result;
+                    db.onclose = () => { idbPromise = null; };
+                    db.onversionchange = () => {
+                        try { db.close(); } catch (e) {}
+                        idbPromise = null;
+                    };
+                    resolve(db);
+                };
+                req.onerror = () => {
+                    idbPromise = null;
+                    reject(req.error);
+                };
             });
+            return idbPromise;
         }
 
         async function saveLocalVideoBlob(id, blob) {
@@ -1636,6 +1745,72 @@
                 req.onsuccess = () => resolve(req.result || null);
                 req.onerror = () => reject(req.error);
             });
+        }
+
+        async function saveCachedChunk(videoId, index, arrayBuffer) {
+            const idb = await openVideoDB();
+            return new Promise((resolve, reject) => {
+                const tx = idb.transaction(CHUNK_CACHE_STORE_NAME, 'readwrite');
+                tx.objectStore(CHUNK_CACHE_STORE_NAME).put({
+                    key: `${videoId}_${index}`,
+                    videoId,
+                    index,
+                    buffer: arrayBuffer
+                });
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        async function getCachedChunkIndices(videoId) {
+            try {
+                const idb = await openVideoDB();
+                return new Promise((resolve) => {
+                    const set = new Set();
+                    const tx = idb.transaction(CHUNK_CACHE_STORE_NAME, 'readonly');
+                    const idx = tx.objectStore(CHUNK_CACHE_STORE_NAME).index('by_videoId');
+                    const req = idx.openCursor(IDBKeyRange.only(videoId));
+                    req.onsuccess = (e) => {
+                        const cursor = e.target.result;
+                        if (cursor) {
+                            set.add(cursor.value.index);
+                            cursor.continue();
+                        } else {
+                            resolve(set);
+                        }
+                    };
+                    req.onerror = () => resolve(set);
+                });
+            } catch (e) {
+                return new Set();
+            }
+        }
+
+        async function getCachedChunkBuffer(videoId, index) {
+            const idb = await openVideoDB();
+            return new Promise((resolve, reject) => {
+                const tx = idb.transaction(CHUNK_CACHE_STORE_NAME, 'readonly');
+                const req = tx.objectStore(CHUNK_CACHE_STORE_NAME).get(`${videoId}_${index}`);
+                req.onsuccess = () => resolve(req.result ? req.result.buffer : null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        // 저메모리 미니 묶음 조립 (전체 배열 중복 복사 방지 -> 모바일 튕김 예방)
+        async function buildBlobFromCachedChunks(videoId, totalChunks, mimeType = 'video/mp4') {
+            const miniBlobs = [];
+            let groupBuffers = [];
+            for (let i = 0; i < totalChunks; i++) {
+                const buf = await getCachedChunkBuffer(videoId, i);
+                if (!buf) return null;
+                groupBuffers.push(buf);
+                if (groupBuffers.length >= MINI_BLOB_GROUP_SIZE || i === totalChunks - 1) {
+                    miniBlobs.push(new Blob(groupBuffers, { type: mimeType }));
+                    groupBuffers = [];
+                    await yieldToUI();
+                }
+            }
+            return new Blob(miniBlobs, { type: mimeType });
         }
 
         async function saveLocalVideoMeta(metaObj) {
@@ -1671,15 +1846,70 @@
         }
 
         async function deleteLocalVideoBlob(id) {
+            cachedVideoIds.delete(id);
             try {
                 const idb = await openVideoDB();
-                const tx = idb.transaction([VIDEO_STORE_NAME, LOCAL_META_STORE_NAME], 'readwrite');
-                tx.objectStore(VIDEO_STORE_NAME).delete(id);
-                tx.objectStore(LOCAL_META_STORE_NAME).delete(id);
+                await new Promise((resolve) => {
+                    const tx = idb.transaction([VIDEO_STORE_NAME, LOCAL_META_STORE_NAME], 'readwrite');
+                    tx.objectStore(VIDEO_STORE_NAME).delete(id);
+                    tx.objectStore(LOCAL_META_STORE_NAME).delete(id);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                });
+                await new Promise((resolve) => {
+                    const tx = idb.transaction(CHUNK_CACHE_STORE_NAME, 'readwrite');
+                    const idx = tx.objectStore(CHUNK_CACHE_STORE_NAME).index('by_videoId');
+                    const req = idx.openCursor(IDBKeyRange.only(id));
+                    req.onsuccess = (e) => {
+                        const cursor = e.target.result;
+                        if (cursor) {
+                            cursor.delete();
+                            cursor.continue();
+                        }
+                    };
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                });
             } catch (e) {}
         }
 
-        // ==================== 클라우드 MP4 분할 업로드 / 다운로드 ====================
+        async function refreshCachedVideoIdSet() {
+            const next = new Set();
+            try {
+                const idb = await openVideoDB();
+                const rawKeys = await new Promise((resolve) => {
+                    const tx = idb.transaction(VIDEO_STORE_NAME, 'readonly');
+                    const req = tx.objectStore(VIDEO_STORE_NAME).getAllKeys();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => resolve([]);
+                });
+                rawKeys.forEach((k) => next.add(String(k)));
+
+                for (const v of customVideos) {
+                    if (v.isCloudMp4 && v.totalChunks > 0 && !next.has(v.id)) {
+                        const indices = await getCachedChunkIndices(v.id);
+                        if (indices.size >= v.totalChunks) next.add(v.id);
+                    }
+                }
+            } catch (e) {}
+            cachedVideoIds = next;
+            updateCachedVideoBadgesInDOM();
+        }
+
+        function updateCachedVideoBadgesInDOM() {
+            document.querySelectorAll('[data-cloud-mp4-badge]').forEach((el) => {
+                const vid = el.dataset.cloudMp4Badge;
+                if (cachedVideoIds.has(vid)) {
+                    el.textContent = 'MP4 저장됨';
+                    el.className = 'absolute top-2 right-2 bg-blue-600/95 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-white/25';
+                } else {
+                    el.textContent = 'MP4 공유됨';
+                    el.className = 'absolute top-2 right-2 bg-emerald-600/95 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-white/25';
+                }
+            });
+        }
+
+        // ==================== 클라우드 MP4 분할 업로드 / 백그라운드 이어받기 다운로드 ====================
         function blobToBase64(blob) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -1693,14 +1923,19 @@
             });
         }
 
-        function base64ToUint8Array(base64) {
+        function base64ToArrayBuffer(raw) {
+            let base64 = String(raw || '').trim();
+            const commaIdx = base64.indexOf(',');
+            if (base64.startsWith('data:') && commaIdx !== -1) {
+                base64 = base64.slice(commaIdx + 1);
+            }
             const binaryStr = atob(base64);
             const len = binaryStr.length;
             const bytes = new Uint8Array(len);
             for (let i = 0; i < len; i++) {
                 bytes[i] = binaryStr.charCodeAt(i);
             }
-            return bytes;
+            return bytes.buffer;
         }
 
         async function writeChunkWithRetry(videoId, idx, base64Data, signal) {
@@ -1712,10 +1947,15 @@
                     throw new DOMException('업로드가 취소되었습니다.', 'AbortError');
                 }
                 try {
-                    await setDoc(chunkRef, { videoId, index: idx, data: base64Data });
+                    await withTimeout(
+                        setDoc(chunkRef, { videoId, index: idx, data: base64Data }),
+                        CHUNK_REQUEST_TIMEOUT_MS,
+                        '조각 업로드 시간 초과'
+                    );
                     return;
                 } catch (err) {
                     lastErr = err;
+                    if (err && (err.code === 'permission-denied' || err.code === 'resource-exhausted')) throw err;
                     if (attempt < CHUNK_RETRY_COUNT - 1) {
                         await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
                     }
@@ -1724,25 +1964,39 @@
             throw lastErr;
         }
 
-        async function readChunkWithRetry(chunkId, token) {
+        async function readChunkArrayBufferWithRetry(chunkId, token) {
             const chunkRef = doc(cloudDb, 'artifacts', appId, 'public', 'data', 'videoChunks', chunkId);
             let lastErr = null;
             for (let attempt = 0; attempt < CHUNK_RETRY_COUNT; attempt++) {
-                if (token !== currentDownloadToken) return null;
+                if (token !== bgDownloadToken) return null;
                 try {
-                    const snap = await getDoc(chunkRef);
+                    const snap = await withTimeout(
+                        getDoc(chunkRef),
+                        CHUNK_REQUEST_TIMEOUT_MS,
+                        '조각 불러오기 시간 초과'
+                    );
+                    if (token !== bgDownloadToken) return null;
                     if (!snap.exists()) {
                         throw new Error('영상 조각 데이터를 찾을 수 없습니다.');
                     }
-                    const payload = snap.data();
-                    if (!payload || !payload.data) {
+                    const payload = snap.data() || {};
+                    const raw = payload.data ?? payload.chunk ?? payload.bytes ?? payload.base64;
+                    if (!raw) {
                         throw new Error('손상된 영상 조각입니다.');
                     }
-                    return base64ToUint8Array(payload.data);
+                    if (typeof raw === 'string') return base64ToArrayBuffer(raw);
+                    if (raw instanceof ArrayBuffer) return raw;
+                    if (raw instanceof Uint8Array) return raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
+                    if (typeof raw.toUint8Array === 'function') {
+                        const u8 = raw.toUint8Array();
+                        return u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+                    }
+                    throw new Error('지원하지 않는 영상 조각 형식입니다.');
                 } catch (err) {
                     lastErr = err;
+                    if (err && (err.code === 'permission-denied' || err.code === 'resource-exhausted')) throw err;
                     if (attempt < CHUNK_RETRY_COUNT - 1) {
-                        await new Promise((r) => setTimeout(r, 350 * (attempt + 1)));
+                        await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
                     }
                 }
             }
@@ -1777,7 +2031,6 @@
             let completedBytes = 0;
             let latestUploadedEnd = 0;
 
-            // 진행 중에도 0.5초마다 예상 남은 시간이 자연스럽게 갱신되도록 타이머 운영
             const etaTicker = setInterval(() => {
                 if (typeof onProgress === 'function' && completedChunks > 0 && completedChunks < totalChunks) {
                     const { etaSec } = tracker.update(completedBytes);
@@ -1824,10 +2077,10 @@
                     }
 
                     await Promise.all(batchTasks);
+                    await yieldToUI();
                 }
             } catch (err) {
                 clearInterval(etaTicker);
-                // 취소·오류 시 이미 올라간 조각들을 정리하여 불필요한 잔여 데이터 방지
                 await deleteCloudVideoChunks(videoId, latestUploadedEnd);
                 throw err;
             }
@@ -1836,97 +2089,324 @@
             return totalChunks;
         }
 
-        function showCloudMp4DownloadUI(statusText, percent, metaText, etaText) {
+        function showCloudMp4DownloadUI(statusText, percent, metaText, etaText, showCancel = true) {
             if (!cloudMp4DownloadOverlay) return;
             cloudMp4DownloadOverlay.classList.remove('hidden');
             if (cloudMp4DownloadStatus) cloudMp4DownloadStatus.textContent = statusText;
-            const safePct = Math.max(0, Math.min(100, Math.round(percent)));
+            const safePct = Math.max(0, Math.min(100, Math.round(percent || 0)));
             if (cloudMp4DownloadPercent) cloudMp4DownloadPercent.textContent = `${safePct}%`;
             if (cloudMp4DownloadBar) cloudMp4DownloadBar.style.width = `${safePct}%`;
             if (cloudMp4DownloadMeta && metaText !== undefined) cloudMp4DownloadMeta.textContent = metaText;
             if (cloudMp4DownloadEta && etaText !== undefined) cloudMp4DownloadEta.textContent = etaText;
+            if (cancelCloudDownloadBtn) cancelCloudDownloadBtn.classList.toggle('hidden', !showCancel);
         }
 
         function hideCloudMp4DownloadUI() {
             if (cloudMp4DownloadOverlay) cloudMp4DownloadOverlay.classList.add('hidden');
         }
 
-        async function downloadCloudVideoChunks(videoObj, token) {
+        function isViewingVideoInModal(videoId) {
+            return Boolean(videoId && activeVideoId === videoId && !videoModal.classList.contains('hidden'));
+        }
+
+        // 상단 백그라운드 다운로드 상태 바 렌더링
+        function renderBgDownloadBar() {
+            if (!bgDownloadBar) return;
+            if (!activeBgDownload) {
+                bgDownloadBar.classList.add('hidden');
+                return;
+            }
+            if (activeBgDownload.status === 'downloading' && isViewingVideoInModal(activeBgDownload.videoId)) {
+                bgDownloadBar.classList.add('hidden');
+                return;
+            }
+
+            bgDownloadBar.classList.remove('hidden', 'bg-ink', 'bg-emerald-600', 'bg-red-600');
+            bgDownloadIconWrap.classList.remove('bg-box-vivid', 'bg-white', 'text-ink', 'text-emerald-700', 'text-red-700');
+            bgDownloadPercent.classList.remove('text-box-vivid', 'text-white');
+            bgDownloadProgressBar.classList.remove('bg-box-vivid', 'bg-white', 'upload-progress-stripe');
+            bgDownloadProgressBarMobile.classList.remove('bg-box-vivid', 'bg-white');
+
+            const pct = Math.max(0, Math.min(100, Math.round(activeBgDownload.percent || 0)));
+            bgDownloadFileName.textContent = activeBgDownload.title || 'MP4 영상';
+            bgDownloadPercent.textContent = `${pct}%`;
+            bgDownloadProgressBar.style.width = `${pct}%`;
+            bgDownloadProgressBarMobile.style.width = `${pct}%`;
+            bgDownloadStatusBadge.textContent = activeBgDownload.statusLabel || '다운로드 중';
+
+            if (activeBgDownload.status === 'completed') {
+                bgDownloadBar.classList.add('bg-emerald-600');
+                bgDownloadIconWrap.classList.add('bg-white', 'text-emerald-700');
+                bgDownloadIcon.classList.remove('animate-bounce');
+                bgDownloadIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>`;
+                bgDownloadPercent.classList.add('text-white');
+                bgDownloadProgressBar.classList.add('bg-white');
+                bgDownloadProgressBarMobile.classList.add('bg-white');
+            } else if (activeBgDownload.status === 'error') {
+                bgDownloadBar.classList.add('bg-red-600');
+                bgDownloadIconWrap.classList.add('bg-white', 'text-red-700');
+                bgDownloadIcon.classList.remove('animate-bounce');
+                bgDownloadIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>`;
+                bgDownloadPercent.classList.add('text-white');
+                bgDownloadProgressBar.classList.add('bg-white');
+                bgDownloadProgressBarMobile.classList.add('bg-white');
+            } else {
+                bgDownloadBar.classList.add('bg-ink');
+                bgDownloadIconWrap.classList.add('bg-box-vivid', 'text-ink');
+                bgDownloadIcon.classList.add('animate-bounce');
+                bgDownloadIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>`;
+                bgDownloadPercent.classList.add('text-box-vivid');
+                bgDownloadProgressBar.classList.add('bg-box-vivid', 'upload-progress-stripe');
+                bgDownloadProgressBarMobile.classList.add('bg-box-vivid');
+            }
+        }
+
+        function syncDownloadJobToUI(job) {
+            if (!job) return;
+            if (job.status === 'downloading' && isViewingVideoInModal(job.videoId)) {
+                showCloudMp4DownloadUI(
+                    `${job.modalStatusText || job.statusLabel} (${job.doneChunks}/${job.totalChunks})`,
+                    job.percent,
+                    `${formatBytes(job.doneBytes)} / ${formatBytes(job.totalBytes)}`,
+                    `예상 남은 시간: ${formatEta(job.etaSec)}`,
+                    true
+                );
+            }
+            renderBgDownloadBar();
+        }
+
+        function pauseActiveBgDownload(clearBar = true) {
+            if (activeBgDownload && activeBgDownload.status === 'downloading') {
+                bgDownloadToken += 1;
+            }
+            if (clearBar) {
+                activeBgDownload = null;
+            } else if (activeBgDownload && activeBgDownload.status === 'downloading') {
+                activeBgDownload.status = 'paused';
+                activeBgDownload.statusLabel = '일시정지';
+            }
+            renderBgDownloadBar();
+        }
+
+        function showCloudDownloadErrorToast(err) {
+            const code = err && err.code ? String(err.code) : '';
+            if (code === 'resource-exhausted') {
+                showToast('오늘의 공유 서버 무료 데이터 한도를 초과했습니다. 내일 다시 시도해 주세요.');
+            } else if (code === 'permission-denied') {
+                showToast('공유 서버 읽기 권한이 차단되었습니다. 규칙 설정을 확인해 주세요.');
+            } else {
+                showToast('불러오는 중 연결이 잠시 끊어졌어요. 다시 누르면 이어서 받습니다!');
+            }
+        }
+
+        function startBackgroundChunkDownload(videoObj, existingIndices) {
             if (!currentUser || !cloudDb || !videoObj || !videoObj.totalChunks) return null;
             const total = videoObj.totalChunks;
             const totalBytes = videoObj.fileSize || total * CLOUD_MP4_CHUNK_SIZE;
-            const chunkBytes = new Array(total);
-            const tracker = createEtaTracker(totalBytes);
-            let completed = 0;
-            let doneBytes = 0;
 
-            showCloudMp4DownloadUI(
-                `공유된 MP4 불러오는 중 (0/${total})`,
-                0,
-                `0MB / ${formatBytes(totalBytes)}`,
-                '예상 남은 시간: 계산 중...'
-            );
-
-            for (let start = 0; start < total; start += CLOUD_DOWNLOAD_BATCH_SIZE) {
-                if (token !== currentDownloadToken) return null;
-                const end = Math.min(total, start + CLOUD_DOWNLOAD_BATCH_SIZE);
-                const tasks = [];
-                for (let idx = start; idx < end; idx++) {
-                    tasks.push((async () => {
-                        const chunkId = `${videoObj.id}_c_${idx}`;
-                        const bytes = await readChunkWithRetry(chunkId, token);
-                        if (!bytes || token !== currentDownloadToken) return;
-                        chunkBytes[idx] = bytes;
-                        completed += 1;
-                        doneBytes += bytes.byteLength;
-                        const { etaSec } = tracker.update(doneBytes);
-                        showCloudMp4DownloadUI(
-                            `공유된 MP4 불러오는 중 (${completed}/${total})`,
-                            (completed / total) * 100,
-                            `${formatBytes(Math.min(doneBytes, totalBytes))} / ${formatBytes(totalBytes)}`,
-                            `예상 남은 시간: ${formatEta(etaSec)}`
-                        );
-                    })());
-                }
-                await Promise.all(tasks);
+            const missingIndices = [];
+            for (let i = 0; i < total; i++) {
+                if (!existingIndices.has(i)) missingIndices.push(i);
             }
+            if (missingIndices.length === 0) return null;
 
-            if (token !== currentDownloadToken) return null;
-            const blob = new Blob(chunkBytes, { type: videoObj.mimeType || 'video/mp4' });
-            showCloudMp4DownloadUI('재생 준비 완료!', 100, `${formatBytes(blob.size)} / ${formatBytes(blob.size)}`, '잠시 후 재생됩니다!');
-            return blob;
+            const alreadyChunks = total - missingIndices.length;
+            const alreadyBytes = Math.min(totalBytes, alreadyChunks * CLOUD_MP4_CHUNK_SIZE);
+            const remainingBytes = Math.max(1, totalBytes - alreadyBytes);
+            const tracker = createEtaTracker(remainingBytes);
+            const token = ++bgDownloadToken;
+
+            let downloadedChunksNow = 0;
+            let downloadedBytesNow = 0;
+
+            const job = {
+                videoId: videoObj.id,
+                title: videoObj.title || 'MP4 영상',
+                status: 'downloading',
+                statusLabel: alreadyChunks > 0 ? '이어 받는 중' : '다운로드 중',
+                modalStatusText: alreadyChunks > 0 ? '이어서 불러오는 중' : '공유된 MP4 불러오는 중',
+                doneChunks: alreadyChunks,
+                totalChunks: total,
+                doneBytes: alreadyBytes,
+                totalBytes,
+                percent: (alreadyChunks / total) * 100,
+                etaSec: Infinity,
+                token,
+                promise: null
+            };
+
+            activeBgDownload = job;
+
+            const updateProgress = () => {
+                if (token !== bgDownloadToken || job.status !== 'downloading') return;
+                const { etaSec } = tracker.update(downloadedBytesNow);
+                job.doneChunks = alreadyChunks + downloadedChunksNow;
+                job.doneBytes = Math.min(totalBytes, alreadyBytes + downloadedBytesNow);
+                job.percent = (job.doneChunks / total) * 100;
+                job.etaSec = etaSec;
+                syncDownloadJobToUI(job);
+            };
+
+            syncDownloadJobToUI(job);
+
+            const etaTicker = setInterval(() => {
+                if (token === bgDownloadToken && job.status === 'downloading' && downloadedChunksNow > 0 && downloadedChunksNow < missingIndices.length) {
+                    updateProgress();
+                }
+            }, 600);
+
+            job.promise = (async () => {
+                try {
+                    for (let start = 0; start < missingIndices.length; start += CLOUD_DOWNLOAD_BATCH_SIZE) {
+                        if (token !== bgDownloadToken) return false;
+                        const end = Math.min(missingIndices.length, start + CLOUD_DOWNLOAD_BATCH_SIZE);
+                        const batchTasks = [];
+
+                        for (let pos = start; pos < end; pos++) {
+                            const idx = missingIndices[pos];
+                            batchTasks.push((async () => {
+                                const chunkId = `${videoObj.id}_c_${idx}`;
+                                let buf = await readChunkArrayBufferWithRetry(chunkId, token);
+                                if (!buf || token !== bgDownloadToken) return;
+                                const size = buf.byteLength;
+                                // 받은 즉시 IndexedDB에 저장하고 RAM 참조를 바로 비움
+                                await saveCachedChunk(videoObj.id, idx, buf);
+                                buf = null;
+
+                                downloadedChunksNow += 1;
+                                downloadedBytesNow += size;
+                                if (token === bgDownloadToken) updateProgress();
+                            })());
+                        }
+
+                        await Promise.all(batchTasks);
+                        await yieldToUI();
+                    }
+
+                    if (token !== bgDownloadToken) return false;
+
+                    cachedVideoIds.add(videoObj.id);
+                    updateCachedVideoBadgesInDOM();
+
+                    job.doneChunks = total;
+                    job.doneBytes = totalBytes;
+                    job.percent = 100;
+                    job.etaSec = 0;
+
+                    if (isViewingVideoInModal(videoObj.id)) {
+                        activeBgDownload = null;
+                        renderBgDownloadBar();
+                    } else {
+                        job.status = 'completed';
+                        job.statusLabel = '다운로드 완료';
+                        renderBgDownloadBar();
+                        showToast(`'${job.title}' 다운로드 완료! 상단 바를 눌러 바로 재생하세요.`);
+                    }
+                    return true;
+                } catch (err) {
+                    console.error('공유 MP4 다운로드 실패:', err);
+                    if (token !== bgDownloadToken) return false;
+
+                    if (isViewingVideoInModal(videoObj.id)) {
+                        activeBgDownload = null;
+                        hideCloudMp4DownloadUI();
+                        renderBgDownloadBar();
+                    } else {
+                        job.status = 'error';
+                        job.statusLabel = '연결 끊김';
+                        renderBgDownloadBar();
+                    }
+                    showCloudDownloadErrorToast(err);
+                    return false;
+                } finally {
+                    clearInterval(etaTicker);
+                }
+            })();
+
+            return job;
         }
 
-        async function getLocalVideoBlob(id) {
+        async function getLocalVideoBlob(id, mountToken) {
             try {
                 const cachedBlob = await getRawLocalVideoBlob(id);
                 if (cachedBlob) {
+                    cachedVideoIds.add(id);
+                    updateCachedVideoBadgesInDOM();
                     hideCloudMp4DownloadUI();
                     return cachedBlob;
                 }
             } catch (e) {}
 
             const videoObj = customVideos.find((v) => v.id === id);
-            if (videoObj && videoObj.isCloudMp4 && videoObj.totalChunks > 0) {
-                const token = ++currentDownloadToken;
-                try {
-                    const downloadedBlob = await downloadCloudVideoChunks(videoObj, token);
-                    if (downloadedBlob && token === currentDownloadToken) {
-                        try {
-                            await saveLocalVideoBlob(id, downloadedBlob);
-                        } catch (cacheErr) {}
-                        hideCloudMp4DownloadUI();
-                        return downloadedBlob;
-                    }
-                } catch (err) {
-                    console.error('공유 MP4 다운로드 실패:', err);
-                    if (token === currentDownloadToken) {
-                        hideCloudMp4DownloadUI();
-                        showToast('공유된 MP4 영상을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+            if (!videoObj || !videoObj.isCloudMp4 || !videoObj.totalChunks) {
+                return null;
+            }
+
+            try {
+                if (activeBgDownload && activeBgDownload.videoId === id && activeBgDownload.status === 'downloading') {
+                    syncDownloadJobToUI(activeBgDownload);
+                    const ok = await activeBgDownload.promise;
+                    if (!ok || mountToken !== currentMountToken) return null;
+                } else {
+                    const existingIndices = await getCachedChunkIndices(id);
+                    if (mountToken !== currentMountToken) return null;
+
+                    if (existingIndices.size < videoObj.totalChunks) {
+                        if (!currentUser || !cloudDb) {
+                            showToast('공유 서버에 아직 연결되지 않았어요. 상단 상태 배지를 확인해 주세요.');
+                            return null;
+                        }
+                        if (activeBgDownload && activeBgDownload.status === 'downloading' && activeBgDownload.videoId !== id) {
+                            pauseActiveBgDownload(true);
+                            showToast('이전 다운로드는 현재까지 저장하고 새 영상을 받습니다.');
+                        }
+                        if (activeBgDownload && activeBgDownload.videoId === id) {
+                            activeBgDownload = null;
+                            renderBgDownloadBar();
+                        }
+                        const job = startBackgroundChunkDownload(videoObj, existingIndices);
+                        if (!job) return null;
+                        const ok = await job.promise;
+                        if (!ok || mountToken !== currentMountToken) return null;
                     }
                 }
+
+                if (isViewingVideoInModal(id)) {
+                    showCloudMp4DownloadUI(
+                        '저장된 영상 여는 중...',
+                        100,
+                        `${formatBytes(videoObj.fileSize || 0)} / ${formatBytes(videoObj.fileSize || 0)}`,
+                        '잠시 후 바로 재생됩니다!',
+                        false
+                    );
+                }
+                await yieldToUI();
+
+                let assembledBlob = await buildBlobFromCachedChunks(id, videoObj.totalChunks, videoObj.mimeType || 'video/mp4');
+                if (mountToken !== currentMountToken) return null;
+
+                if (!assembledBlob) {
+                    const recheck = await getCachedChunkIndices(id);
+                    const retryJob = startBackgroundChunkDownload(videoObj, recheck);
+                    if (!retryJob) return null;
+                    const okRetry = await retryJob.promise;
+                    if (!okRetry || mountToken !== currentMountToken) return null;
+                    assembledBlob = await buildBlobFromCachedChunks(id, videoObj.totalChunks, videoObj.mimeType || 'video/mp4');
+                }
+
+                if (assembledBlob) {
+                    cachedVideoIds.add(id);
+                    updateCachedVideoBadgesInDOM();
+                }
+                return assembledBlob;
+            } catch (err) {
+                console.error('공유 MP4 불러오기 실패:', err);
+                if (mountToken === currentMountToken) {
+                    hideCloudMp4DownloadUI();
+                    showCloudDownloadErrorToast(err);
+                }
+                return null;
             }
-            return null;
         }
 
         // 기존 '이 기기 전용' MP4 영상을 용량 제한 없이 다른 폰에 공유
@@ -1995,6 +2475,7 @@
                 if (!cloudVideos.some((v) => v.id === cloudObj.id)) {
                     cloudVideos.unshift(cloudObj);
                 }
+                cachedVideoIds.add(videoId);
                 mergeAndRenderVideos();
 
                 cloudShareStatusText.textContent = '공유 완료!';
@@ -2096,7 +2577,6 @@
             }
         }
 
-        // 단일 영상 메타데이터를 클라우드에 저장 (대용량 썸네일·아바타 자동 축소)
         async function syncCloudVideo(videoObj) {
             if (!currentUser || !cloudDb || !videoObj || !videoObj.id) return false;
             try {
@@ -2117,7 +2597,6 @@
             }
         }
 
-        // 클라우드에서 영상 메타데이터 삭제
         async function deleteCloudVideo(videoId) {
             if (!currentUser || !cloudDb || !videoId) return;
             try {
@@ -2128,7 +2607,6 @@
             }
         }
 
-        // 카테고리 정보를 클라우드에 저장
         async function syncCloudCategory(catObj) {
             if (!currentUser || !cloudDb || !catObj || !catObj.name) return;
             try {
@@ -2139,7 +2617,6 @@
             }
         }
 
-        // 채널 프로필(사진·소개·링크)을 클라우드에 병합 저장
         async function syncCloudChannel(channelName, patch = {}) {
             if (!currentUser || !cloudDb || !channelName) return;
             try {
@@ -2154,7 +2631,6 @@
             }
         }
 
-        // 방문 기록을 클라우드에 저장
         async function syncCloudVisitLog(entry) {
             if (!currentUser || !cloudDb || !entry || !entry.id) return;
             try {
@@ -2189,11 +2665,9 @@
                     appId: activeCloudConfig.appId || ''
                 });
 
-                // 기존 구독 정리
                 unsubscribeList.forEach((fn) => { try { fn(); } catch (e) {} });
                 unsubscribeList = [];
 
-                // 다른 설정으로 재연결하는 경우 중복 앱 오류 없이 새 인스턴스로 생성
                 if (!cloudApp || activeConfigSignature !== nextSignature) {
                     const appName = isManualOverride ? `archive_manual_${Date.now()}` : `archive_${Date.now()}`;
                     cloudApp = initializeApp(activeCloudConfig, appName);
@@ -2203,7 +2677,6 @@
                     activeConfigSignature = nextSignature;
                 }
 
-                // Rule 3: 쿼리 실행 전 반드시 인증 완료 대기
                 const canUseBuiltInToken = hasBuiltInConfig && !isManualOverride
                     && typeof __initial_auth_token !== 'undefined' && Boolean(__initial_auth_token);
 
@@ -2245,6 +2718,7 @@
                     });
                     cloudVideos = items;
                     mergeAndRenderVideos();
+                    refreshCachedVideoIdSet();
                     setSyncStatus(
                         'online',
                         '실시간 공유됨',
@@ -2404,8 +2878,9 @@
             syncCloudVisitLog(entry);
         }
 
-        function unlockArchive() {
+        function unlockArchive(isSessionRestore = false) {
             isUnlocked = true;
+            try { sessionStorage.setItem(UNLOCK_SESSION_KEY, '1'); } catch (e) {}
             lockScreen.classList.add('hidden');
             document.body.classList.remove('overflow-hidden');
 
@@ -2414,7 +2889,9 @@
                 setTimeout(() => nicknameInput.focus(), 100);
             } else {
                 currentDeviceNickname.textContent = savedNickname;
-                recordVisitLog(savedNickname);
+                if (!isSessionRestore) {
+                    recordVisitLog(savedNickname);
+                }
             }
         }
 
@@ -2438,7 +2915,7 @@
                     isUnlocking = true;
                     if (enteredPin === ARCHIVE_PASSWORD) {
                         setTimeout(() => {
-                            unlockArchive();
+                            unlockArchive(false);
                             isUnlocking = false;
                         }, 160);
                     } else {
@@ -2656,9 +3133,10 @@
                 const catColor = getCategoryColorClass(video.category);
                 const channelLabel = escapeHtml(video.channelName || '졸업 아카이브');
                 const delayMs = Math.min(idx * 40, 280);
+                const isCached = cachedVideoIds.has(video.id);
 
                 const localBadgeHtml = video.isCloudMp4
-                    ? `<span class="absolute top-2 right-2 bg-emerald-600/95 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-white/25">MP4 공유됨</span>`
+                    ? `<span data-cloud-mp4-badge="${escapeHtml(video.id)}" class="absolute top-2 right-2 ${isCached ? 'bg-blue-600/95' : 'bg-emerald-600/95'} text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md border border-white/25">${isCached ? 'MP4 저장됨' : 'MP4 공유됨'}</span>`
                     : (video.isLocalFile
                         ? `<button type="button" data-share-local-id="${escapeHtml(video.id)}" title="클릭하여 다른 폰에도 공유하기" class="share-local-btn absolute top-2 right-2 bg-box-yellow hover:bg-box-vivid text-ink text-[10px] font-black px-2 py-0.5 rounded-md border-2 border-ink shadow-sm cursor-pointer z-10">이 기기 전용 · 공유하기</button>`
                         : '');
@@ -2760,8 +3238,9 @@
             return ytReadyPromise;
         }
 
-        function setPlayerOverlayState(mode, thumbSrc = '') {
+        function setPlayerOverlayState(mode, thumbSrc = '', showRedownload = false) {
             playerOverlayThumb.src = thumbSrc || '';
+            playerRedownloadBtn.classList.toggle('hidden', !showRedownload);
             if (mode === 'hidden') {
                 playerStateOverlay.classList.add('hidden');
                 return;
@@ -2926,6 +3405,11 @@
                 ytPlayer.playVideo();
             } else if (currentPlayerType === 'html5' && html5VideoEl) {
                 html5VideoEl.play().catch(() => {});
+            } else {
+                const videoObj = customVideos.find((v) => v.id === activeVideoId);
+                if (videoObj && videoObj.isLocalFile) {
+                    mountHtml5Player(videoObj);
+                }
             }
         }
 
@@ -3068,6 +3552,52 @@
             showPlayerControls();
         }, { passive: true });
 
+        // 공유 MP4 다운로드 잠시 멈추기 (이어받기 가능)
+        cancelCloudDownloadBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pauseActiveBgDownload(true);
+            hideCloudMp4DownloadUI();
+            const videoObj = customVideos.find((v) => v.id === activeVideoId);
+            setPlayerOverlayState('ended', (videoObj && videoObj.thumb) || '', Boolean(videoObj && videoObj.isCloudMp4));
+            playerOverlayIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
+            playerOverlayIcon.classList.add('ml-1');
+            playerOverlayLabel.textContent = '이어서 받기';
+            showToast('받기를 잠시 멈췄어요. 이미 받은 부분은 저장되어 다음에 이어서 받을 수 있습니다!');
+        });
+
+        // 백그라운드 다운로드 상단 미니 바 클릭 -> 모달 다시 열기 / 완료 영상 바로 재생
+        bgDownloadBarInner.addEventListener('click', () => {
+            if (!activeBgDownload) return;
+            const targetId = activeBgDownload.videoId;
+            if (activeBgDownload.status === 'completed' || activeBgDownload.status === 'error') {
+                activeBgDownload = null;
+                renderBgDownloadBar();
+            }
+            openVideoModal(targetId);
+        });
+
+        bgDownloadCloseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const wasDownloading = Boolean(activeBgDownload && activeBgDownload.status === 'downloading');
+            pauseActiveBgDownload(true);
+            if (wasDownloading) {
+                showToast('다운로드를 잠시 멈췄어요. 이미 받은 부분은 저장되어 이어서 받을 수 있습니다!');
+            }
+        });
+
+        playerRedownloadBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const videoObj = customVideos.find((v) => v.id === activeVideoId);
+            if (!videoObj) return;
+            if (activeBgDownload && activeBgDownload.videoId === videoObj.id) {
+                pauseActiveBgDownload(true);
+            }
+            await deleteLocalVideoBlob(videoObj.id);
+            updateCachedVideoBadgesInDOM();
+            showToast('저장된 캐시를 지우고 처음부터 다시 받습니다.');
+            mountHtml5Player(videoObj);
+        });
+
         // 플레이어 버튼 이벤트 바인딩
         playerPlayPauseBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -3077,7 +3607,8 @@
             e.stopPropagation();
             togglePlayPause(false);
         });
-        playerStateOverlay.addEventListener('click', () => {
+        playerStateOverlay.addEventListener('click', (e) => {
+            if (e.target.closest('#playerRedownloadBtn')) return;
             togglePlayPause(false);
         });
         playerClickOverlay.addEventListener('click', () => {
@@ -3136,7 +3667,7 @@
             playerTickTimer = null;
             clearTimeout(hideControlsTimer);
             hideControlsTimer = null;
-            currentDownloadToken += 1;
+            currentMountToken += 1; // 모달 표시 세션만 종료 (백그라운드 다운로드는 계속 진행!)
             hideCloudMp4DownloadUI();
 
             if (ytPlayer) {
@@ -3146,12 +3677,13 @@
             if (html5VideoEl) {
                 try {
                     html5VideoEl.pause();
-                    html5VideoEl.src = '';
+                    html5VideoEl.removeAttribute('src');
+                    html5VideoEl.load(); // 모바일 하드웨어 디코더 메모리 즉시 해제
                 } catch (e) {}
                 html5VideoEl = null;
             }
             if (currentObjectUrl) {
-                URL.revokeObjectURL(currentObjectUrl);
+                try { URL.revokeObjectURL(currentObjectUrl); } catch (e) {}
                 currentObjectUrl = null;
             }
             modalPlayerContainer.innerHTML = '';
@@ -3244,15 +3776,20 @@
             updateQualityButtonLabel();
             renderQualityMenu([]);
 
+            const mountToken = ++currentMountToken;
             let srcUrl = videoObj.url || '';
             if (videoObj.isLocalFile) {
-                const blob = await getLocalVideoBlob(videoObj.id);
-                if (activeVideoId !== videoObj.id || videoModal.classList.contains('hidden')) return;
+                const blob = await getLocalVideoBlob(videoObj.id, mountToken);
+                if (mountToken !== currentMountToken || activeVideoId !== videoObj.id || videoModal.classList.contains('hidden')) return;
                 if (!blob) {
-                    setPlayerOverlayState('ended', videoObj.thumb || '');
-                    playerOverlayLabel.textContent = '영상 파일을 불러올 수 없습니다';
+                    hideCloudMp4DownloadUI();
+                    setPlayerOverlayState('ended', videoObj.thumb || '', Boolean(videoObj.isCloudMp4));
+                    playerOverlayIcon.innerHTML = `<path d="M8 5v14l11-7z"/>`;
+                    playerOverlayIcon.classList.add('ml-1');
+                    playerOverlayLabel.textContent = videoObj.isCloudMp4 ? '이어서 받기' : '영상 파일을 불러올 수 없습니다';
                     return;
                 }
+                hideCloudMp4DownloadUI();
                 currentObjectUrl = URL.createObjectURL(blob);
                 srcUrl = currentObjectUrl;
             }
@@ -3260,6 +3797,7 @@
             const video = document.createElement('video');
             video.className = 'w-full h-full object-contain bg-black';
             video.playsInline = true;
+            video.setAttribute('webkit-playsinline', 'true');
             video.preload = 'metadata';
             video.src = srcUrl;
             video.muted = isMuted;
@@ -3288,6 +3826,12 @@
             video.addEventListener('ended', () => {
                 updatePlayPauseUI(false);
                 setPlayerOverlayState('ended', videoObj.thumb || '');
+            });
+            video.addEventListener('error', () => {
+                if (activeVideoId !== videoObj.id || !video.getAttribute('src')) return;
+                updatePlayPauseUI(false);
+                setPlayerOverlayState('ended', videoObj.thumb || '', Boolean(videoObj.isCloudMp4));
+                playerOverlayLabel.textContent = '재생 중 오류가 발생했어요';
             });
 
             video.play().catch(() => {
@@ -3351,9 +3895,12 @@
             updateModalChannelBar(video);
 
             videoModal.classList.remove('hidden');
+            if (activeBgDownload && activeBgDownload.videoId === video.id && activeBgDownload.status === 'completed') {
+                activeBgDownload = null;
+            }
+            renderBgDownloadBar();
             showPlayerControls();
 
-            // 유튜브 영상인데 채널명이 비어 있으면 자동으로 불러와 반영
             const ytId = getYouTubeId(video.url);
             if (ytId && (!video.channelName || video.channelName === '졸업 아카이브')) {
                 fetchYouTubeChannelInfo(video.url).then((meta) => {
@@ -3383,9 +3930,18 @@
                 if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
                 else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
             }
+            const movedToBg = Boolean(
+                activeBgDownload &&
+                activeBgDownload.videoId === activeVideoId &&
+                activeBgDownload.status === 'downloading'
+            );
             teardownPlayer();
             activeVideoId = null;
             videoModal.classList.add('hidden');
+            renderBgDownloadBar();
+            if (movedToBg) {
+                showToast('백그라운드에서 계속 다운로드 중입니다! 상단 바를 누르면 다시 열려요.');
+            }
         }
 
         closeVideoModalBtn.addEventListener('click', closeVideoModal);
@@ -3408,7 +3964,7 @@
                 await navigator.clipboard.writeText(video.url);
                 showToast('영상 링크를 복사했습니다!');
             } catch (e) {
-                showToast('링크 복사에 실패했습니다.');
+                showToast(copyTextFallback(video.url) ? '영상 링크를 복사했습니다!' : '링크 복사에 실패했습니다.');
             }
         });
 
@@ -3416,6 +3972,9 @@
             if (!activeVideoId) return;
             const deletingId = activeVideoId;
             const targetVideo = customVideos.find((v) => v.id === deletingId);
+            if (activeBgDownload && activeBgDownload.videoId === deletingId) {
+                pauseActiveBgDownload(true);
+            }
             if (targetVideo && targetVideo.isCloudMp4) {
                 deleteLocalVideoBlob(deletingId);
                 cloudVideos = cloudVideos.filter((v) => v.id !== deletingId);
@@ -3643,31 +4202,47 @@
         sourceTabUrl.addEventListener('click', () => setSourceMode('url'));
         sourceTabFile.addEventListener('click', () => setSourceMode('file'));
 
+        inputUrl.addEventListener('blur', async () => {
+            const url = inputUrl.value.trim();
+            if (!url) return;
+            const ytId = getYouTubeId(url);
+            if (!ytId) return;
+            if (!inputChannelName.value.trim()) {
+                const meta = await fetchYouTubeChannelInfo(url);
+                if (meta && meta.authorName && !inputChannelName.value.trim()) {
+                    inputChannelName.value = meta.authorName;
+                }
+            }
+        });
+
         inputVideoFile.addEventListener('change', async (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
             selectedVideoFile = file;
             videoFileName.textContent = `${file.name} (${formatBytes(file.size)})`;
             clearVideoFileBtn.classList.remove('hidden');
+
             if (!inputTitle.value.trim()) {
                 inputTitle.value = file.name.replace(/\.[^.]+$/, '');
             }
+
             const meta = await extractVideoFileMeta(file);
             if (meta.durationStr && !inputDuration.value.trim()) {
                 inputDuration.value = meta.durationStr;
             }
             if (meta.thumbDataUrl && !selectedThumbDataUrl) {
-                showThumbPreview(meta.thumbDataUrl, '영상 자동 추출 썸네일');
+                showThumbPreview(meta.thumbDataUrl, '자동 추출된 장면 썸네일');
             }
         });
+
         clearVideoFileBtn.addEventListener('click', clearVideoFileSelection);
 
         inputThumbFile.addEventListener('change', async (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
             try {
-                const compressed = await compressImageFile(file, 720, 0.78);
-                showThumbPreview(compressed, file.name);
+                const dataUrl = await compressImageFile(file, 720, 0.78);
+                showThumbPreview(dataUrl, file.name);
             } catch (err) {
                 showToast('썸네일 이미지를 불러오지 못했습니다.');
             }
@@ -3679,65 +4254,46 @@
             const file = e.target.files && e.target.files[0];
             if (!file) return;
             try {
-                const avatar = await compressImageFile(file, 200, 0.8);
-                selectedChannelAvatarDataUrl = avatar;
+                selectedChannelAvatarDataUrl = await compressImageFile(file, 220, 0.8);
                 channelAvatarFileName.textContent = file.name;
                 clearChannelAvatarBtn.classList.remove('hidden');
             } catch (err) {
-                showToast('프로필 이미지를 불러오지 못했습니다.');
+                showToast('채널 프로필 이미지를 불러오지 못했습니다.');
             }
         });
         clearChannelAvatarBtn.addEventListener('click', clearChannelAvatarSelection);
 
-        // 업로드 취소 버튼 핸들러
-        cancelUploadBtn.addEventListener('click', () => {
-            if (activeUploadAbort) activeUploadAbort.abort();
-        });
-        cancelCloudShareBtn.addEventListener('click', () => {
-            if (activeShareAbort) activeShareAbort.abort();
-        });
-
-        // 가벼운 등록 작업(유튜브 링크 또는 오프라인 저장)용 0~100% + 예상 시간 애니메이션
-        function runUploadProgressAnimation(onComplete, durationMs = 700, totalBytes = 0) {
-            isUploadingVideo = true;
-            uploadLoadingOverlay.classList.remove('hidden');
-            cancelUploadBtn.classList.add('hidden');
-            uploadStatusText.textContent = '영상을 업로드하는 중...';
-            uploadPercentText.textContent = '0%';
-            uploadProgressBar.style.width = '0%';
-            if (totalBytes > 0) {
+        function setUploadOverlayProgress(pct, statusLabel, metaLabel = '', etaLabel = '') {
+            const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+            uploadPercentText.textContent = `${clamped}%`;
+            uploadProgressBar.style.width = `${clamped}%`;
+            if (statusLabel) uploadStatusText.textContent = statusLabel;
+            if (metaLabel) {
+                uploadMetaText.textContent = metaLabel;
                 uploadMetaText.classList.remove('hidden');
-                uploadMetaText.textContent = `0MB / ${formatBytes(totalBytes)}`;
             } else {
                 uploadMetaText.classList.add('hidden');
             }
-            uploadEtaText.textContent = `예상 남은 시간: ${formatEta(durationMs / 1000)}`;
-
-            const start = performance.now();
-            const tick = async (now) => {
-                const ratio = Math.min(1, (now - start) / durationMs);
-                const pct = Math.round(ratio * 100);
-                uploadPercentText.textContent = `${pct}%`;
-                uploadProgressBar.style.width = `${pct}%`;
-                if (totalBytes > 0) {
-                    uploadMetaText.textContent = `${formatBytes(totalBytes * ratio)} / ${formatBytes(totalBytes)}`;
-                }
-                const remainSec = Math.max(0, (durationMs - (now - start)) / 1000);
-                uploadEtaText.textContent = ratio >= 1 ? '잠시 후 완료됩니다!' : `예상 남은 시간: ${formatEta(remainSec)}`;
-
-                if (ratio < 1) {
-                    requestAnimationFrame(tick);
-                } else {
-                    try {
-                        await onComplete();
-                    } finally {
-                        isUploadingVideo = false;
-                        uploadLoadingOverlay.classList.add('hidden');
-                    }
-                }
-            };
-            requestAnimationFrame(tick);
+            if (etaLabel) {
+                uploadEtaText.textContent = etaLabel;
+            }
         }
+
+        cancelUploadBtn.addEventListener('click', () => {
+            if (activeUploadAbort) {
+                activeUploadAbort.abort();
+                uploadStatusText.textContent = '업로드 취소 및 정리 중...';
+                cancelUploadBtn.classList.add('hidden');
+            }
+        });
+
+        cancelCloudShareBtn.addEventListener('click', () => {
+            if (activeShareAbort) {
+                activeShareAbort.abort();
+                cloudShareStatusText.textContent = '공유 취소 및 정리 중...';
+                cancelCloudShareBtn.classList.add('hidden');
+            }
+        });
 
         addVideoForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -3747,223 +4303,207 @@
             const category = inputCategory.value || '기본';
             const duration = inputDuration.value.trim() || '00:00';
             const desc = inputDesc.value.trim();
-            const isLocalFile = activeSourceMode === 'file';
-            const url = isLocalFile ? '' : inputUrl.value.trim();
             let channelName = inputChannelName.value.trim();
-            const channelAvatar = selectedChannelAvatarDataUrl || '';
             let channelUrl = '';
-            const fileToStore = isLocalFile ? selectedVideoFile : null;
+            const urlVal = activeSourceMode === 'url' ? inputUrl.value.trim() : '';
 
             if (!title) {
                 showToast('영상 제목을 입력해 주세요.');
                 return;
             }
-            if (isLocalFile && !fileToStore) {
-                showToast('업로드할 영상 파일(MP4 등)을 선택해 주세요.');
+            if (activeSourceMode === 'url' && !urlVal) {
+                showToast('영상 링크를 입력해 주세요.');
                 return;
             }
-            if (!isLocalFile && !url) {
-                showToast('영상 링크 URL을 입력해 주세요.');
+            if (activeSourceMode === 'file' && !selectedVideoFile) {
+                showToast('업로드할 MP4 영상 파일을 선택해 주세요.');
                 return;
             }
 
-            if (!isLocalFile && !channelName && getYouTubeId(url)) {
-                const ytMeta = await fetchYouTubeChannelInfo(url);
-                if (ytMeta && ytMeta.authorName) {
-                    channelName = ytMeta.authorName;
-                    channelUrl = ytMeta.authorUrl || '';
-                }
-            }
-            if (!channelName) {
-                channelName = savedNickname || '졸업 아카이브';
-            }
+            isUploadingVideo = true;
+            uploadLoadingOverlay.classList.remove('hidden');
 
-            const ytId = getYouTubeId(url);
-            const thumb = selectedThumbDataUrl || getYouTubeThumb(ytId);
-            const createdAt = Date.now();
-            const dateStr = formatDateDot(new Date(createdAt));
-            const newId = `vid_${createdAt}_${Math.random().toString(36).slice(2, 7)}`;
+            try {
+                const newId = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                let thumb = selectedThumbDataUrl;
+                let isCloudMp4 = false;
+                let totalChunks = 0;
+                let fileToStore = null;
 
-            const newVideoObj = {
-                id: newId,
-                title,
-                category,
-                duration,
-                url,
-                isLocalFile,
-                isCloudMp4: false,
-                thumb,
-                desc,
-                date: dateStr,
-                createdAt,
-                channelName,
-                channelAvatar,
-                channelUrl
-            };
-
-            // MP4 파일 직접 업로드: 용량 제한 없이 청크 분할하여 클라우드 공유 (클수록 오래 걸리며 예상 시간 표시)
-            if (isLocalFile && fileToStore) {
-                if (fileToStore.size === 0) {
-                    showToast('빈 영상 파일은 업로드할 수 없습니다.');
-                    return;
-                }
-
-                if (currentUser && cloudDb) {
-                    const abortController = new AbortController();
-                    activeUploadAbort = abortController;
-                    isUploadingVideo = true;
-
-                    uploadLoadingOverlay.classList.remove('hidden');
-                    cancelUploadBtn.classList.remove('hidden');
-                    uploadMetaText.classList.remove('hidden');
-                    uploadStatusText.textContent = 'MP4 공유 업로드 준비 중...';
-                    uploadPercentText.textContent = '0%';
-                    uploadProgressBar.style.width = '0%';
-                    uploadMetaText.textContent = `0MB / ${formatBytes(fileToStore.size)}`;
-                    uploadEtaText.textContent = '예상 남은 시간: 계산 중...';
-
-                    try {
-                        const safeThumb = await ensureDataUrlFitsCloud(thumb, 480, 0.62, 220000);
-                        const safeAvatar = await ensureDataUrlFitsCloud(channelAvatar, 160, 0.72, 120000);
-
-                        // 업로더 기기 캐시는 가능한 경우 먼저 저장 (대용량이라 실패해도 클라우드 업로드는 계속 진행)
-                        try {
-                            await saveLocalVideoBlob(newId, fileToStore);
-                        } catch (cacheErr) {}
-
-                        const totalChunks = await uploadCloudVideoChunks(newId, fileToStore, {
-                            signal: abortController.signal,
-                            onProgress: ({ doneChunks, totalChunks: total, doneBytes, totalBytes, etaSec }) => {
-                                const pct = Math.min(98, Math.round((doneChunks / total) * 98));
-                                uploadStatusText.textContent = `다른 폰에 MP4 공유 중 (${doneChunks}/${total})`;
-                                uploadPercentText.textContent = `${pct}%`;
-                                uploadProgressBar.style.width = `${pct}%`;
-                                uploadMetaText.textContent = `${formatBytes(doneBytes)} / ${formatBytes(totalBytes)}`;
-                                uploadEtaText.textContent = `예상 남은 시간: ${formatEta(etaSec)}`;
+                if (activeSourceMode === 'url') {
+                    setUploadOverlayProgress(15, '링크 정보 확인 중...', '', '예상 남은 시간: 약 1초');
+                    const ytId = getYouTubeId(urlVal);
+                    if (ytId) {
+                        if (!thumb) thumb = getYouTubeThumb(ytId);
+                        if (!channelName) {
+                            const meta = await fetchYouTubeChannelInfo(urlVal);
+                            if (meta && meta.authorName) {
+                                channelName = meta.authorName;
+                                channelUrl = meta.authorUrl || '';
                             }
-                        });
-
-                        const cloudMp4Obj = {
-                            ...newVideoObj,
-                            thumb: safeThumb,
-                            channelAvatar: safeAvatar,
-                            isLocalFile: true,
-                            isCloudMp4: true,
-                            totalChunks,
-                            mimeType: fileToStore.type || 'video/mp4',
-                            fileSize: fileToStore.size
-                        };
-
-                        if (!channelProfiles[channelName]) {
-                            channelProfiles[channelName] = { avatar: safeAvatar, bio: '', url: '' };
-                        } else if (safeAvatar) {
-                            channelProfiles[channelName].avatar = safeAvatar;
                         }
-
-                        const saved = await syncCloudVideo(cloudMp4Obj);
-                        if (!saved) {
-                            await deleteCloudVideoChunks(newId, totalChunks);
-                            uploadLoadingOverlay.classList.add('hidden');
-                            cancelUploadBtn.classList.add('hidden');
-                            return;
-                        }
-                        if (safeAvatar) {
-                            await syncCloudChannel(channelName, { avatar: safeAvatar });
-                        }
-
-                        uploadStatusText.textContent = '업로드 완료!';
-                        uploadPercentText.textContent = '100%';
-                        uploadProgressBar.style.width = '100%';
-                        uploadMetaText.textContent = `${formatBytes(fileToStore.size)} / ${formatBytes(fileToStore.size)}`;
-                        uploadEtaText.textContent = '완료되었습니다!';
-                        cancelUploadBtn.classList.add('hidden');
-
-                        if (!cloudVideos.some((v) => v.id === cloudMp4Obj.id)) {
-                            cloudVideos.unshift(cloudMp4Obj);
-                        }
-                        mergeAndRenderVideos();
-                        await new Promise((r) => setTimeout(r, 260));
-                        isUploadingVideo = false;
-                        uploadLoadingOverlay.classList.add('hidden');
-                        closeAddModal();
-                        showToast('MP4 등록 완료! 이제 다른 폰에서도 바로 볼 수 있습니다!');
-                    } catch (err) {
-                        uploadLoadingOverlay.classList.add('hidden');
-                        cancelUploadBtn.classList.add('hidden');
-                        if (err && err.name === 'AbortError') {
-                            showToast('영상 업로드가 취소되었습니다.');
-                        } else {
-                            console.error('MP4 클라우드 업로드 실패:', err);
-                            showToast('MP4 공유 업로드에 실패했습니다. 네트워크 상태를 확인해 주세요.');
-                        }
-                    } finally {
-                        activeUploadAbort = null;
-                        isUploadingVideo = false;
                     }
-                    return;
-                }
+                    setUploadOverlayProgress(70, '공유 서버에 등록 중...', '', '예상 남은 시간: 잠시 후 완료');
+                } else {
+                    fileToStore = selectedVideoFile;
+                    const canUploadCloud = Boolean(currentUser && cloudDb);
 
-                // 오프라인 폴백: 파일 크기에 비례한 자연스러운 로딩 시간 및 예상 시간 표시
-                const estimatedMs = Math.max(700, Math.min(8000, Math.round(fileToStore.size / (1024 * 1024) * 180)));
-                runUploadProgressAnimation(async () => {
+                    if (!thumb) {
+                        setUploadOverlayProgress(5, '썸네일 추출 중...', `0MB / ${formatBytes(fileToStore.size)}`, '예상 남은 시간: 계산 중...');
+                        const meta = await extractVideoFileMeta(fileToStore);
+                        if (meta.thumbDataUrl) thumb = meta.thumbDataUrl;
+                    }
+
+                    // 1) 이 기기 IndexedDB에 원본 파일 즉시 저장 (용량 제한 없음, 실패해도 클라우드 업로드는 진행)
+                    setUploadOverlayProgress(8, '이 기기에 영상 저장 중...', `0MB / ${formatBytes(fileToStore.size)}`, '예상 남은 시간: 계산 중...');
                     try {
                         await saveLocalVideoBlob(newId, fileToStore);
-                        await saveLocalVideoMeta(newVideoObj);
-                        localOnlyVideos.unshift(newVideoObj);
-                        mergeAndRenderVideos();
-                        isUploadingVideo = false;
-                        closeAddModal();
-                        showToast('오프라인 상태여서 이 기기에만 저장되었습니다.');
-                    } catch (err) {
-                        showToast('기기 저장 공간이 부족해 저장하지 못했습니다.');
+                        cachedVideoIds.add(newId);
+                    } catch (idbErr) {
+                        console.warn('로컬 캐시 저장 건너뜀:', idbErr);
                     }
-                }, estimatedMs, fileToStore.size);
-                return;
-            }
 
-            // 링크/유튜브 영상 등록
-            runUploadProgressAnimation(async () => {
-                const channelPatch = {};
-                if (channelAvatar) channelPatch.avatar = channelAvatar;
-                if (channelUrl) channelPatch.url = channelUrl;
+                    // 2) 클라우드가 연결되어 있으면 파일 크기 제한 없이 모든 기기 공유 업로드
+                    if (canUploadCloud) {
+                        const abortController = new AbortController();
+                        activeUploadAbort = abortController;
+                        cancelUploadBtn.classList.remove('hidden');
 
-                if (!channelProfiles[channelName]) {
-                    channelProfiles[channelName] = { avatar: channelAvatar, bio: '', url: channelUrl };
-                } else {
-                    if (channelAvatar) channelProfiles[channelName].avatar = channelAvatar;
-                    if (channelUrl && !channelProfiles[channelName].url) channelProfiles[channelName].url = channelUrl;
+                        const expectedChunks = Math.ceil(fileToStore.size / CLOUD_MP4_CHUNK_SIZE);
+                        setUploadOverlayProgress(
+                            10,
+                            `모든 폰에 MP4 공유 업로드 중 (0/${expectedChunks})`,
+                            `0MB / ${formatBytes(fileToStore.size)}`,
+                            '예상 남은 시간: 계산 중...'
+                        );
+
+                        try {
+                            totalChunks = await uploadCloudVideoChunks(newId, fileToStore, {
+                                signal: abortController.signal,
+                                onProgress: ({ doneChunks, totalChunks: total, doneBytes, totalBytes, etaSec }) => {
+                                    const pct = 10 + Math.round((doneChunks / total) * 84);
+                                    setUploadOverlayProgress(
+                                        pct,
+                                        `모든 폰에 MP4 공유 업로드 중 (${doneChunks}/${total})`,
+                                        `${formatBytes(doneBytes)} / ${formatBytes(totalBytes)}`,
+                                        `예상 남은 시간: ${formatEta(etaSec)}`
+                                    );
+                                }
+                            });
+                            isCloudMp4 = true;
+                        } catch (chunkErr) {
+                            cancelUploadBtn.classList.add('hidden');
+                            activeUploadAbort = null;
+                            if (chunkErr && chunkErr.name === 'AbortError') {
+                                await deleteLocalVideoBlob(newId);
+                                uploadLoadingOverlay.classList.add('hidden');
+                                isUploadingVideo = false;
+                                showToast('영상 업로드를 취소했습니다.');
+                                return;
+                            }
+                            console.error('MP4 클라우드 분할 업로드 실패:', chunkErr);
+                            showToast('네트워크 문제로 공유 업로드가 실패하여 이 기기에만 저장됩니다.');
+                        }
+                        cancelUploadBtn.classList.add('hidden');
+                        activeUploadAbort = null;
+                    } else {
+                        showToast('공유 서버가 꺼져 있어 이 기기에만 저장됩니다. 연결 후 카드의 공유하기를 눌러 주세요.');
+                    }
                 }
-                saveLocalStorageJson(LS_KEYS.channels, channelProfiles);
 
-                if (currentUser && cloudDb) {
-                    const saved = await syncCloudVideo(newVideoObj);
-                    if (!saved) return;
-                    if (Object.keys(channelPatch).length > 0) {
-                        await syncCloudChannel(channelName, channelPatch);
-                    }
-                    if (!cloudVideos.some((v) => v.id === newVideoObj.id)) {
-                        cloudVideos.unshift(newVideoObj);
-                    }
-                    mergeAndRenderVideos();
-                    showToast('새 영상이 등록되어 다른 폰에서도 바로 볼 수 있습니다!');
-                } else {
-                    localOnlyVideos.unshift(newVideoObj);
-                    const storedLinks = loadLocalStorageJson(LS_KEYS.linkVideos, []);
-                    storedLinks.unshift(newVideoObj);
-                    saveLocalStorageJson(LS_KEYS.linkVideos, storedLinks);
-                    mergeAndRenderVideos();
-                    showToast('새 영상이 등록되었습니다! (이 기기 저장)');
+                if (!channelName) {
+                    channelName = savedNickname || '졸업 아카이브';
                 }
+
+                const newVideo = {
+                    id: newId,
+                    title,
+                    category,
+                    duration,
+                    desc,
+                    url: activeSourceMode === 'url' ? urlVal : '',
+                    thumb: thumb || '',
+                    date: formatDateDot(new Date()),
+                    createdAt: Date.now(),
+                    channelName,
+                    channelAvatar: selectedChannelAvatarDataUrl || '',
+                    channelUrl,
+                    isLocalFile: activeSourceMode === 'file',
+                    isCloudMp4,
+                    totalChunks: isCloudMp4 ? totalChunks : 0,
+                    mimeType: fileToStore ? (fileToStore.type || 'video/mp4') : '',
+                    fileSize: fileToStore ? fileToStore.size : 0
+                };
+
+                if (selectedChannelAvatarDataUrl) {
+                    channelProfiles[channelName] = {
+                        ...(channelProfiles[channelName] || {}),
+                        avatar: selectedChannelAvatarDataUrl
+                    };
+                    saveLocalStorageJson(LS_KEYS.channels, channelProfiles);
+                }
+
+                if (activeSourceMode === 'file' && !isCloudMp4) {
+                    // 공유 업로드 실패/오프라인 상태에서만 이 기기 전용 목록에 보관
+                    await saveLocalVideoMeta(newVideo);
+                    localOnlyVideos.unshift(newVideo);
+                } else {
+                    const cloudSaved = await syncCloudVideo(newVideo);
+                    if (channelName && (selectedChannelAvatarDataUrl || channelUrl)) {
+                        await syncCloudChannel(channelName, {
+                            avatar: selectedChannelAvatarDataUrl || (channelProfiles[channelName] && channelProfiles[channelName].avatar) || '',
+                            url: channelUrl || (channelProfiles[channelName] && channelProfiles[channelName].url) || ''
+                        });
+                    }
+                    if (!cloudSaved && activeSourceMode === 'url') {
+                        const savedLinks = loadLocalStorageJson(LS_KEYS.linkVideos, []);
+                        savedLinks.unshift(newVideo);
+                        saveLocalStorageJson(LS_KEYS.linkVideos, savedLinks);
+                        localOnlyVideos.unshift(newVideo);
+                    } else if (!cloudSaved && isCloudMp4) {
+                        await deleteCloudVideoChunks(newId, totalChunks);
+                        newVideo.isCloudMp4 = false;
+                        newVideo.totalChunks = 0;
+                        await saveLocalVideoMeta(newVideo);
+                        localOnlyVideos.unshift(newVideo);
+                    } else {
+                        if (!cloudVideos.some((v) => v.id === newVideo.id)) {
+                            cloudVideos.unshift(newVideo);
+                        }
+                    }
+                }
+
+                mergeAndRenderVideos();
+                setUploadOverlayProgress(
+                    100,
+                    '업로드 완료!',
+                    fileToStore ? `${formatBytes(fileToStore.size)} / ${formatBytes(fileToStore.size)}` : '',
+                    '완료되었습니다!'
+                );
+                await new Promise((r) => setTimeout(r, 260));
+                uploadLoadingOverlay.classList.add('hidden');
                 isUploadingVideo = false;
                 closeAddModal();
-            }, 650, 0);
+                showToast(
+                    activeSourceMode === 'file'
+                        ? (isCloudMp4 ? 'MP4 영상이 업로드되어 모든 폰에 실시간 공유되었습니다!' : '이 기기에 영상이 저장되었습니다!')
+                        : '새 영상이 등록되었습니다!'
+                );
+            } catch (err) {
+                console.error('영상 등록 오류:', err);
+                uploadLoadingOverlay.classList.add('hidden');
+                cancelUploadBtn.classList.add('hidden');
+                activeUploadAbort = null;
+                isUploadingVideo = false;
+                showToast('영상 등록 중 오류가 발생했습니다.');
+            }
         });
 
-        // ==================== 새 카테고리 추가 모달 ====================
+        // ==================== 카테고리 추가 모달 ====================
         function openAddCategoryModal() {
             inputCategoryName.value = '';
             selectedCategoryColor = 'bg-box-yellow';
-            updateCategoryColorSelectionUI();
+            updateCategoryColorPickerUI();
             addCategoryModal.classList.remove('hidden');
             setTimeout(() => inputCategoryName.focus(), 80);
         }
@@ -3972,19 +4512,19 @@
             addCategoryModal.classList.add('hidden');
         }
 
-        function updateCategoryColorSelectionUI() {
+        function updateCategoryColorPickerUI() {
             categoryColorPicker.querySelectorAll('.color-option').forEach((btn) => {
-                const active = btn.dataset.color === selectedCategoryColor;
-                btn.classList.toggle('ring-2', active);
-                btn.classList.toggle('ring-ink', active);
-                btn.classList.toggle('ring-offset-2', active);
+                const isSelected = btn.dataset.color === selectedCategoryColor;
+                btn.classList.toggle('ring-2', isSelected);
+                btn.classList.toggle('ring-ink', isSelected);
+                btn.classList.toggle('ring-offset-2', isSelected);
             });
         }
 
         categoryColorPicker.querySelectorAll('.color-option').forEach((btn) => {
             btn.addEventListener('click', () => {
                 selectedCategoryColor = btn.dataset.color;
-                updateCategoryColorSelectionUI();
+                updateCategoryColorPickerUI();
             });
         });
 
@@ -4011,17 +4551,13 @@
             customCategories.push(catObj);
             saveLocalStorageJson(LS_KEYS.categories, customCategories);
             await syncCloudCategory(catObj);
-            currentCategory = name;
-            showBookmarksOnly = false;
-            updateBookmarkFilterUI();
             renderCategoryTabs();
             populateCategorySelect();
-            renderVideos();
             closeAddCategoryModal();
             showToast(`'${name}' 카테고리가 추가되었습니다!`);
         });
 
-        // ==================== 검색 & 보기 전환 ====================
+        // ==================== 검색 & 필터 & 보기 전환 ====================
         searchInput.addEventListener('input', (e) => {
             searchQuery = e.target.value;
             renderVideos();
@@ -4052,31 +4588,37 @@
             renderVideos();
         });
 
-        // ==================== 앱 초기 실행 ====================
+        // ==================== 앱 초기화 ====================
         async function bootstrap() {
             updateLockClock();
-            setInterval(updateLockClock, 1000);
+            setInterval(updateLockClock, 10000);
 
-            try {
-                savedNickname = localStorage.getItem(LS_KEYS.nickname) || '';
-            } catch (e) {
-                savedNickname = '';
-            }
+            try { savedNickname = localStorage.getItem(LS_KEYS.nickname) || ''; } catch (e) {}
             bookmarks = loadLocalStorageJson(LS_KEYS.bookmarks, []);
             customCategories = loadLocalStorageJson(LS_KEYS.categories, []);
             channelProfiles = loadLocalStorageJson(LS_KEYS.channels, {});
             visitLogs = loadLocalStorageJson(LS_KEYS.visitLogs, []);
+            const savedLinks = loadLocalStorageJson(LS_KEYS.linkVideos, []);
 
-            const savedLinkVideos = loadLocalStorageJson(LS_KEYS.linkVideos, []);
-            const idbLocalVideos = await getAllLocalVideoMeta();
-            localOnlyVideos = [...savedLinkVideos, ...idbLocalVideos];
+            // 기존 이 기기 전용 MP4 메타데이터 복원
+            const storedLocalMp4s = await getAllLocalVideoMeta();
+            localOnlyVideos = [...storedLocalMp4s, ...savedLinks];
 
             renderCategoryTabs();
             populateCategorySelect();
             updateVolumeUI();
             mergeAndRenderVideos();
+            refreshCachedVideoIdSet();
 
-            await initCloudSync();
+            // 같은 브라우저 탭 세션 중 모바일 메모리 재시작 등으로 새로고침된 경우 자동 잠금 해제 유지
+            try {
+                if (sessionStorage.getItem(UNLOCK_SESSION_KEY) === '1') {
+                    unlockArchive(true);
+                }
+            } catch (e) {}
+
+            // 실시간 공유 서버 연결 시작
+            initCloudSync();
         }
 
         bootstrap();
